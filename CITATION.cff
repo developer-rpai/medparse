@@ -12,8 +12,8 @@ abstract: >-
 version: 0.1.0
 date-released: 2026-10-07
 license: Apache-2.0
-url: https://github.com/rakesh-pai/medparse
-repository-code: https://github.com/rakesh-pai/medparse
+url: https://github.com/developer-rpai/medparse
+repository-code: https://github.com/developer-rpai/medparse
 keywords:
   - clinical documents
   - FHIR

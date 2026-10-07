@@ -72,10 +72,10 @@ medparse = "medparse.cli:cli"
 medparse-app = "medparse.app:main"
 
 [project.urls]
-Homepage = "https://github.com/rakesh-pai/medparse"
-Documentation = "https://github.com/rakesh-pai/medparse/tree/main/docs"
-Changelog = "https://github.com/rakesh-pai/medparse/blob/main/CHANGELOG.md"
-Source = "https://github.com/rakesh-pai/medparse"
+Homepage = "https://github.com/developer-rpai/medparse"
+Documentation = "https://github.com/developer-rpai/medparse/tree/main/docs"
+Changelog = "https://github.com/developer-rpai/medparse/blob/main/CHANGELOG.md"
+Source = "https://github.com/developer-rpai/medparse"
 
 [tool.hatch.version]
 path = "src/medparse/_version.py"
