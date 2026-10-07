@@ -175,15 +175,19 @@ def _range_chart(frame) -> None:
         "": "#5c675f",
     }
     figure = go.Figure()
-    figure.add_vrect(x0=0, x1=1, fillcolor="#e7f2ef", line_width=0)
+    figure.add_vrect(x0=0, x1=1, fillcolor="#d5ebe4", line_width=0)
+    figure.add_vline(x=0, line_color="#7d9e96", line_width=1)
+    figure.add_vline(x=1, line_color="#7d9e96", line_width=1)
     figure.add_trace(
         go.Scatter(
             x=frame["position"],
             y=frame["analyte"],
             mode="markers",
             marker={
-                "size": 12,
-                "color": [colors.get(flag, "#1c2420") for flag in frame["flag"]],
+                "size": 18,
+                "symbol": "circle",
+                "color": [colors.get(flag or "", "#1c2420") for flag in frame["flag"].fillna("")],
+                "line": {"width": 1.5, "color": "#1c2420"},
             },
             text=[
                 f"{row.analyte}: {row.value} {row.unit or ''} ({row.flag or 'no flag'})"
