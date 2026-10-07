@@ -170,24 +170,27 @@ def _range_chart(frame) -> None:
         "HH": "#8d2f2f",
         "L": "#1e4d7b",
         "LL": "#1e4d7b",
-        "N": "#2c6e49",
+        "N": "#0b3d36",
         "A": "#8a5a12",
-        "": "#5c675f",
+        "": "#1c2420",
     }
     figure = go.Figure()
     figure.add_vrect(x0=0, x1=1, fillcolor="#d5ebe4", line_width=0)
     figure.add_vline(x=0, line_color="#7d9e96", line_width=1)
     figure.add_vline(x=1, line_color="#7d9e96", line_width=1)
+    flags = ["" if flag is None else str(flag) for flag in frame["flag"].tolist()]
+    low = min(-0.15, float(frame["position"].min()) - 0.1)
+    high = max(1.35, float(frame["position"].max()) + 0.15)
     figure.add_trace(
         go.Scatter(
             x=frame["position"],
             y=frame["analyte"],
             mode="markers",
             marker={
-                "size": 18,
+                "size": 22,
                 "symbol": "circle",
-                "color": [colors.get(flag or "", "#1c2420") for flag in frame["flag"].fillna("")],
-                "line": {"width": 1.5, "color": "#1c2420"},
+                "color": [colors.get(flag, "#1c2420") for flag in flags],
+                "line": {"width": 2, "color": "#fffdf8"},
             },
             text=[
                 f"{row.analyte}: {row.value} {row.unit or ''} ({row.flag or 'no flag'})"
@@ -202,7 +205,7 @@ def _range_chart(frame) -> None:
         xaxis_title="0 = lower bound, 1 = upper bound",
         paper_bgcolor="#fffdf8",
         plot_bgcolor="#fffdf8",
-        xaxis={"range": [-0.2, 1.6], "zeroline": False},
+        xaxis={"range": [low, high], "zeroline": False},
     )
     st.plotly_chart(figure, width="stretch")
 
