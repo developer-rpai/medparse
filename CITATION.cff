@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: medparse
+message: If you use this software, please cite it using the metadata below.
+type: software
+authors:
+  - family-names: Pai
+    given-names: Rakesh Ramakrishna
+abstract: >-
+  Local-first Python toolkit that turns synthetic and other clinical documents
+  into FHIR R4 bundles, tidy tables, readable summaries, and experimental ECG
+  features. Not a medical device.
+version: 0.1.0
+date-released: 2026-10-07
+license: Apache-2.0
+url: https://github.com/rakesh-pai/medparse
+repository-code: https://github.com/rakesh-pai/medparse
+keywords:
+  - clinical documents
+  - FHIR
+  - OCR
+  - LOINC
+  - ECG
+  - healthcare analytics

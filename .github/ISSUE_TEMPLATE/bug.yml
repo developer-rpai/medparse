@@ -1,0 +1,29 @@
+name: Bug
+description: A parser, CLI, or ECG failure on synthetic input.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach real patient documents. Use `medparse generate` or describe the layout.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the command, the medparse version, and whether the file was digital, a clean scan, or noisy.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: synthetic
+    attributes:
+      label: Synthetic input
+      description: Paste a short synthetic snippet, or say which file under samples/ you used.
+    validations:
+      required: true

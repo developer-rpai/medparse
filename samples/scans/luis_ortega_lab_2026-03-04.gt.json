@@ -1,0 +1,101 @@
+{
+  "document_type": "lab_report",
+  "effective": "2026-03-04T08:10:00",
+  "patient": {
+    "family": "Ortega",
+    "given": [
+      "Luis"
+    ],
+    "birth_date": "1952-11-19",
+    "gender": "male",
+    "mrn": "SYN-10002"
+  },
+  "observations": [
+    {
+      "name": "Hemoglobin",
+      "value": 13.2,
+      "unit": "g/dL",
+      "flag": "L",
+      "category": "laboratory"
+    },
+    {
+      "name": "Sodium",
+      "value": 136.0,
+      "unit": "mmol/L",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Potassium",
+      "value": 3.6,
+      "unit": "mmol/L",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Creatinine",
+      "value": 1.8,
+      "unit": "mg/dL",
+      "flag": "H",
+      "category": "laboratory"
+    },
+    {
+      "name": "Urea nitrogen",
+      "value": 28.0,
+      "unit": "mg/dL",
+      "flag": "H",
+      "category": "laboratory"
+    },
+    {
+      "name": "eGFR",
+      "value": 41.0,
+      "unit": "mL/min/1.73m2",
+      "flag": "L",
+      "category": "laboratory"
+    },
+    {
+      "name": "Systolic blood pressure",
+      "value": 122.0,
+      "unit": "mmHg",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Diastolic blood pressure",
+      "value": 70.0,
+      "unit": "mmHg",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Heart rate",
+      "value": 80.0,
+      "unit": "bpm",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Body temperature",
+      "value": 97.8,
+      "unit": "F",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Oxygen saturation",
+      "value": 95.0,
+      "unit": "%",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Respiratory rate",
+      "value": 18.0,
+      "unit": "/min",
+      "flag": "",
+      "category": "vital-signs"
+    }
+  ],
+  "medications": [],
+  "conditions": []
+}

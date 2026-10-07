@@ -1,0 +1,80 @@
+{
+  "document_type": "lab_report",
+  "effective": "2026-05-01T10:05:00",
+  "patient": {
+    "family": "Cho",
+    "given": [
+      "Helen"
+    ],
+    "birth_date": "1944-09-12",
+    "gender": "female",
+    "mrn": "SYN-10005"
+  },
+  "observations": [
+    {
+      "name": "INR",
+      "value": 3.6,
+      "unit": "INR",
+      "flag": "H",
+      "category": "laboratory"
+    },
+    {
+      "name": "Hemoglobin",
+      "value": 12.4,
+      "unit": "g/dL",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Potassium",
+      "value": 4.1,
+      "unit": "mmol/L",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Systolic blood pressure",
+      "value": 118.0,
+      "unit": "mmHg",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Diastolic blood pressure",
+      "value": 70.0,
+      "unit": "mmHg",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Heart rate",
+      "value": 96.0,
+      "unit": "bpm",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Body temperature",
+      "value": 98.2,
+      "unit": "F",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Oxygen saturation",
+      "value": 97.0,
+      "unit": "%",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Respiratory rate",
+      "value": 18.0,
+      "unit": "/min",
+      "flag": "",
+      "category": "vital-signs"
+    }
+  ],
+  "medications": [],
+  "conditions": []
+}

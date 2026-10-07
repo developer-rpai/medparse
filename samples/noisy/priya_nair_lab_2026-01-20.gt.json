@@ -1,0 +1,87 @@
+{
+  "document_type": "lab_report",
+  "effective": "2026-01-20T09:15:00",
+  "patient": {
+    "family": "Nair",
+    "given": [
+      "Priya"
+    ],
+    "birth_date": "1990-06-30",
+    "gender": "female",
+    "mrn": "SYN-10003"
+  },
+  "observations": [
+    {
+      "name": "Hemoglobin",
+      "value": 13.1,
+      "unit": "g/dL",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Leukocytes",
+      "value": 12.4,
+      "unit": "10*3/uL",
+      "flag": "H",
+      "category": "laboratory"
+    },
+    {
+      "name": "Platelets",
+      "value": 260.0,
+      "unit": "10*3/uL",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Glucose",
+      "value": 88.0,
+      "unit": "mg/dL",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Systolic blood pressure",
+      "value": 118.0,
+      "unit": "mmHg",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Diastolic blood pressure",
+      "value": 72.0,
+      "unit": "mmHg",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Heart rate",
+      "value": 74.0,
+      "unit": "bpm",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Body temperature",
+      "value": 98.6,
+      "unit": "F",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Oxygen saturation",
+      "value": 99.0,
+      "unit": "%",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Respiratory rate",
+      "value": 16.0,
+      "unit": "/min",
+      "flag": "",
+      "category": "vital-signs"
+    }
+  ],
+  "medications": [],
+  "conditions": []
+}

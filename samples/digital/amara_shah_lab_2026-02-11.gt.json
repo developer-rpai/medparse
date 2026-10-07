@@ -1,0 +1,129 @@
+{
+  "document_type": "lab_report",
+  "effective": "2026-02-11T07:40:00",
+  "patient": {
+    "family": "Shah",
+    "given": [
+      "Amara"
+    ],
+    "birth_date": "1978-04-02",
+    "gender": "female",
+    "mrn": "SYN-10001"
+  },
+  "observations": [
+    {
+      "name": "Hemoglobin",
+      "value": 12.1,
+      "unit": "g/dL",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Leukocytes",
+      "value": 6.4,
+      "unit": "10*3/uL",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Platelets",
+      "value": 228.0,
+      "unit": "10*3/uL",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Sodium",
+      "value": 139.0,
+      "unit": "mmol/L",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Potassium",
+      "value": 4.1,
+      "unit": "mmol/L",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Creatinine",
+      "value": 0.84,
+      "unit": "mg/dL",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Glucose",
+      "value": 128.0,
+      "unit": "mg/dL",
+      "flag": "H",
+      "category": "laboratory"
+    },
+    {
+      "name": "Hemoglobin A1c",
+      "value": 7.4,
+      "unit": "%",
+      "flag": "H",
+      "category": "laboratory"
+    },
+    {
+      "name": "Alanine aminotransferase",
+      "value": 28.0,
+      "unit": "U/L",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Cholesterol in LDL",
+      "value": 118.0,
+      "unit": "mg/dL",
+      "flag": "H",
+      "category": "laboratory"
+    },
+    {
+      "name": "Systolic blood pressure",
+      "value": 136.0,
+      "unit": "mmHg",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Diastolic blood pressure",
+      "value": 84.0,
+      "unit": "mmHg",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Heart rate",
+      "value": 76.0,
+      "unit": "bpm",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Body temperature",
+      "value": 98.4,
+      "unit": "F",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Oxygen saturation",
+      "value": 99.0,
+      "unit": "%",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Respiratory rate",
+      "value": 14.0,
+      "unit": "/min",
+      "flag": "",
+      "category": "vital-signs"
+    }
+  ],
+  "medications": [],
+  "conditions": []
+}

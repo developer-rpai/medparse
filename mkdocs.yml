@@ -1,0 +1,39 @@
+site_name: medparse
+site_description: Local clinical-document parsing for analytics and machine learning.
+site_author: Rakesh Ramakrishna Pai
+repo_url: https://github.com/rakesh-pai/medparse
+repo_name: rakesh-pai/medparse
+copyright: Copyright 2026 Rakesh Ramakrishna Pai
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: teal
+      accent: teal
+  features:
+    - navigation.sections
+    - content.code.copy
+
+nav:
+  - Home: index.md
+  - Quickstart: quickstart.md
+  - Architecture: architecture.md
+  - FHIR and flat JSON: fhir.md
+  - ECG: ecg.md
+  - Benchmark: benchmark.md
+  - Privacy: privacy.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+plugins:
+  - search
