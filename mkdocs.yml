@@ -1,8 +1,9 @@
 site_name: medparse
 site_description: Local clinical-document parsing for analytics and machine learning.
 site_author: Rakesh Ramakrishna Pai
-repo_url: https://github.com/rakesh-pai/medparse
-repo_name: rakesh-pai/medparse
+site_url: https://github.com/developer-rpai/medparse
+repo_url: https://github.com/developer-rpai/medparse
+repo_name: developer-rpai/medparse
 copyright: Copyright 2026 Rakesh Ramakrishna Pai
 
 theme:
