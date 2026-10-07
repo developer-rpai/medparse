@@ -131,7 +131,7 @@ def _render() -> None:
             st.dataframe(
                 frame[["analyte", "value", "unit", "flag"]],
                 hide_index=True,
-                use_container_width=True,
+                width="stretch",
             )
 
     flat_tab, fhir_tab, text_tab = st.tabs(["Flat JSON", "FHIR bundle", "Page text"])
@@ -204,7 +204,7 @@ def _range_chart(frame) -> None:
         plot_bgcolor="#fffdf8",
         xaxis={"range": [-0.2, 1.6], "zeroline": False},
     )
-    st.plotly_chart(figure, use_container_width=True)
+    st.plotly_chart(figure, width="stretch")
 
 
 def _sample_files() -> list[Path]:
