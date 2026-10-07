@@ -1,0 +1,87 @@
+{
+  "document_type": "lab_report",
+  "effective": "2025-09-15T07:50:00",
+  "patient": {
+    "family": "Ellis",
+    "given": [
+      "Jonah"
+    ],
+    "birth_date": "1966-01-08",
+    "gender": "male",
+    "mrn": "SYN-10004"
+  },
+  "observations": [
+    {
+      "name": "Cholesterol in LDL",
+      "value": 162.0,
+      "unit": "mg/dL",
+      "flag": "H",
+      "category": "laboratory"
+    },
+    {
+      "name": "Cholesterol in HDL",
+      "value": 38.0,
+      "unit": "mg/dL",
+      "flag": "L",
+      "category": "laboratory"
+    },
+    {
+      "name": "Triglyceride",
+      "value": 188.0,
+      "unit": "mg/dL",
+      "flag": "H",
+      "category": "laboratory"
+    },
+    {
+      "name": "Glucose",
+      "value": 94.0,
+      "unit": "mg/dL",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Systolic blood pressure",
+      "value": 132.0,
+      "unit": "mmHg",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Diastolic blood pressure",
+      "value": 82.0,
+      "unit": "mmHg",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Heart rate",
+      "value": 70.0,
+      "unit": "bpm",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Body temperature",
+      "value": 98.1,
+      "unit": "F",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Oxygen saturation",
+      "value": 98.0,
+      "unit": "%",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Respiratory rate",
+      "value": 14.0,
+      "unit": "/min",
+      "flag": "",
+      "category": "vital-signs"
+    }
+  ],
+  "medications": [],
+  "conditions": []
+}

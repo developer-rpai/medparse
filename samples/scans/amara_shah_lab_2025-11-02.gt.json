@@ -1,0 +1,115 @@
+{
+  "document_type": "lab_report",
+  "effective": "2025-11-02T07:30:00",
+  "patient": {
+    "family": "Shah",
+    "given": [
+      "Amara"
+    ],
+    "birth_date": "1978-04-02",
+    "gender": "female",
+    "mrn": "SYN-10001"
+  },
+  "observations": [
+    {
+      "name": "Hemoglobin",
+      "value": 12.4,
+      "unit": "g/dL",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Leukocytes",
+      "value": 7.1,
+      "unit": "10*3/uL",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Platelets",
+      "value": 230.0,
+      "unit": "10*3/uL",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Sodium",
+      "value": 140.0,
+      "unit": "mmol/L",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Potassium",
+      "value": 4.2,
+      "unit": "mmol/L",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Creatinine",
+      "value": 0.8,
+      "unit": "mg/dL",
+      "flag": "N",
+      "category": "laboratory"
+    },
+    {
+      "name": "Glucose",
+      "value": 154.0,
+      "unit": "mg/dL",
+      "flag": "H",
+      "category": "laboratory"
+    },
+    {
+      "name": "Hemoglobin A1c",
+      "value": 8.1,
+      "unit": "%",
+      "flag": "H",
+      "category": "laboratory"
+    },
+    {
+      "name": "Systolic blood pressure",
+      "value": 148.0,
+      "unit": "mmHg",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Diastolic blood pressure",
+      "value": 92.0,
+      "unit": "mmHg",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Heart rate",
+      "value": 82.0,
+      "unit": "bpm",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Body temperature",
+      "value": 98.2,
+      "unit": "F",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Oxygen saturation",
+      "value": 98.0,
+      "unit": "%",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Respiratory rate",
+      "value": 16.0,
+      "unit": "/min",
+      "flag": "",
+      "category": "vital-signs"
+    }
+  ],
+  "medications": [],
+  "conditions": []
+}

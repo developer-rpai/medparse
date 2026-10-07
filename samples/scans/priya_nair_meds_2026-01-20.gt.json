@@ -1,0 +1,23 @@
+{
+  "document_type": "medication_list",
+  "effective": "2026-01-20",
+  "patient": {
+    "family": "Nair",
+    "given": [
+      "Priya"
+    ],
+    "birth_date": "1990-06-30",
+    "gender": "female",
+    "mrn": "SYN-10003"
+  },
+  "observations": [],
+  "medications": [
+    {
+      "name": "Albuterol",
+      "dose": 90.0
+    }
+  ],
+  "conditions": [
+    "Asthma"
+  ]
+}

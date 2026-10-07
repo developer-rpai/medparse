@@ -1,0 +1,74 @@
+{
+  "document_type": "discharge_summary",
+  "effective": "2026-01-20",
+  "patient": {
+    "family": "Haddad",
+    "given": [
+      "Samir"
+    ],
+    "birth_date": "1983-12-03",
+    "gender": "male",
+    "mrn": "SYN-10006"
+  },
+  "observations": [
+    {
+      "name": "Systolic blood pressure",
+      "value": 128.0,
+      "unit": "mmHg",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Diastolic blood pressure",
+      "value": 78.0,
+      "unit": "mmHg",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Heart rate",
+      "value": 66.0,
+      "unit": "bpm",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Body temperature",
+      "value": 98.0,
+      "unit": "F",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Oxygen saturation",
+      "value": 99.0,
+      "unit": "%",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Respiratory rate",
+      "value": 14.0,
+      "unit": "/min",
+      "flag": "",
+      "category": "vital-signs"
+    },
+    {
+      "name": "Thyrotropin",
+      "value": 2.8,
+      "unit": "mIU/L",
+      "flag": "N",
+      "category": "laboratory"
+    }
+  ],
+  "medications": [
+    {
+      "name": "Levothyroxine",
+      "dose": 75.0
+    }
+  ],
+  "conditions": [
+    "Hypothyroidism"
+  ],
+  "note": "Thyroid replacement reviewed and continued. Synthetic narrative only."
+}

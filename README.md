@@ -1,2 +1,203 @@
-# New project
+# medparse
 
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB)](https://www.python.org/)
+[![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+[![FHIR R4 / R4B](https://img.shields.io/badge/FHIR-R4%20%2F%20R4B-6f42c1)](docs/fhir.md)
+[![v0.1.0](https://img.shields.io/badge/version-0.1.0-0e6b66)](CHANGELOG.md)
+
+Local parsing of clinical documents for analytics and machine learning. medparse reads a PDF or a page image, extracts labs, vitals, medications, and problems, and writes a validated FHIR bundle, a flat JSON record, a readable summary, and tables you can query. An experimental ECG module turns a printout into a one-dimensional trace and computes heart-rate features.
+
+**medparse is research and engineering software, not a medical device.** It does not diagnose, treat, or make clinical decisions. Extracted fields can be wrong. Review them before any use. Run it locally. Do not send protected health information to a third-party model. Every chart in this repository is synthetic.
+
+Author: Rakesh Ramakrishna Pai.
+
+## What you get in v0.1
+
+| Stage | What it does |
+| --- | --- |
+| Ingest | Digital PDFs (text layer), scanned PDFs, PNG, JPG, TIFF, including multi-page TIFF. |
+| OCR | Tesseract through a pluggable `OCREngine`. Register docTR or PaddleOCR without changing the pipeline. |
+| Extract | Offline rules and a small dictionary. Optional OpenAI-compatible or Ollama extractor with JSON Schema output and confidence scores. |
+| Normalize | Starter LOINC and RxNorm tables, UCUM tags, pint conversions, SI companions for common chemistry. |
+| Export | FHIR R4-shaped Bundle validated with `fhir.resources` R4B, plus a flat JSON schema. |
+| Read | Markdown and HTML summaries: problems, medications, flagged labs, timeline. |
+| Analyze | Pandas frames, DuckDB, abnormal-flag and trend charts. |
+| ECG | Experimental printout digitizer, plus CSV and WFDB loaders, HR / RR / HRV / QRS features. |
+| Scale | Optional Spark `mapInPandas` helper that does not import PySpark at import time. |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  src["PDF, PNG, JPG, TIFF"] --> ingest["Ingest"]
+  ingest --> text["Text layer"]
+  ingest --> ocr["OCR engine"]
+  text --> clean["Layout cleanup"]
+  ocr --> clean
+  clean --> rules["Rules extractor"]
+  clean --> llm["LLM extractor, optional"]
+  rules --> norm["LOINC, RxNorm, units"]
+  llm --> norm
+  norm --> doc["ParsedDocument"]
+  doc --> fhir["FHIR Bundle"]
+  doc --> flat["Flat JSON"]
+  doc --> summary["Markdown and HTML"]
+  doc --> tables["Pandas and DuckDB"]
+  ecg["ECG image, CSV, or WFDB"] --> feat["HR, RR, HRV, QRS"]
+  feat --> ml["CSV and Parquet"]
+```
+
+Provenance (page, bounding box, snippet, confidence) is stored on each extracted field and copied onto a FHIR extension, `urn:medparse:fhir:source-provenance`.
+
+## Quickstart
+
+System packages the OCR path expects:
+
+```bash
+# Debian / Ubuntu
+sudo apt-get install tesseract-ocr tesseract-ocr-eng poppler-utils
+```
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev,app,ecg,llm,ml]"
+```
+
+The repository already contains a synthetic cohort under `samples/`. Regenerate it any time:
+
+```bash
+medparse generate --out samples --seed 7
+medparse parse samples/digital/amara_shah_lab_2026-02-11.pdf --format fhir --out /tmp/amara.fhir.json
+medparse parse samples/digital/amara_shah_discharge_2026-02-14.pdf --format md
+medparse analyze samples/digital --out medparse-out
+medparse ecg samples/ecg/jonah_ellis_ecg_2026-03-01.csv --out medparse-out/ecg
+medparse benchmark samples
+```
+
+Python:
+
+```python
+import medparse
+
+doc = medparse.parse("samples/digital/amara_shah_lab_2026-02-11.pdf")
+doc.to_fhir()      # validated Bundle
+doc.to_json()      # flat record
+doc.to_markdown()  # readable summary
+```
+
+Review desk (no network calls, rules extractor only):
+
+```bash
+medparse-app
+# http://127.0.0.1:8731
+```
+
+## Extras
+
+| Extra | Install | Adds |
+| --- | --- | --- |
+| `llm` | `medparse[llm]` | httpx client for OpenAI-compatible endpoints and Ollama |
+| `ecg` | `medparse[ecg]` | neurokit2, SciPy, WFDB |
+| `spark` | `medparse[spark]` | PySpark, imported only inside the example |
+| `app` | `medparse[app]` | Streamlit and Plotly |
+| `ml` | `medparse[ml]` | scikit-learn baseline notebook |
+| `docs` | `medparse[docs]` | MkDocs Material |
+| `dev` | `medparse[dev]` | pytest, coverage, ruff, httpx, scikit-learn |
+
+## Benchmark
+
+Field-level micro precision and recall against sibling `*.gt.json` files. A field is the document type, the document time, patient name / birth date / sex / MRN, and, for each aligned observation, the value, the unit, and the flag. Medications score name and dose. Conditions score the problem string. Observations align on the LOINC canonical name. A value matches within `max(0.02, 1% of gold)`. Provenance boxes are not in this score.
+
+Measured on the bundled corpus (`medparse benchmark samples`, seed 7), 2026-10-07:
+
+| Suite | Documents | Precision | Recall | F1 | TP | FP | FN |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| digital | 18 | 1.000 | 1.000 | 1.000 | 586 | 0 | 0 |
+| scans | 16 | 1.000 | 1.000 | 1.000 | 566 | 0 | 0 |
+| noisy | 6 | 1.000 | 1.000 | 1.000 | 237 | 0 | 0 |
+| ecg headers | 2 | 1.000 | 1.000 | 1.000 | 20 | 0 | 0 |
+| overall | 42 | 1.000 | 1.000 | 1.000 | 1409 | 0 | 0 |
+
+Read this table as a test of a known layout, not as accuracy on hospital charts. The generator prints DejaVu monospace pages, then the parser reads them. Clean PNGs and the noisy copies (skew, blur, noise, JPEG) are real OCR, and the cleanup was tuned on the errors that generator produces: `Sp02` for SpO2, a split `SYN- 10001`, and a decimal point read as `:.` or `).`. Handwriting, phone photos, and other hospitals' templates are out of scope for v0.1 and will score worse. The full report is `benchmarks/v0.1.json`.
+
+The ECG rows above score the *header text* on the printout (name, date, rate printed on the page). Trace fidelity is a separate check: on the synthetic strip, the digitizer's correlation with the source signal is above 0.8 and the recovered heart rate is within 8 bpm. That module is experimental. See [docs/ecg.md](docs/ecg.md).
+
+## Terminology caveats
+
+The LOINC and RxNorm files are starter dictionaries, not a terminology service.
+
+- Bare `LDL` maps to **2089-1**, cholesterol in LDL by direct assay, not the calculated code 13457-7.
+- `eGFR` maps to **98979-8**, the CKD-EPI 2021 creatinine equation.
+- Reported lab values stay in the printed unit. `value_si` is an extra field. FHIR keeps the printed quantity and mentions the SI companion in a note.
+- Medication timelines in the analytics layer are *mention dates* (the document's effective time), not order start and stop.
+
+## ECG, briefly
+
+`medparse ecg` accepts a printout image, a CSV (`signal_mv`, optional `# fs=`), or a WFDB header. Image digitizing assumes 25 mm/s and 10 mm/mV, estimates the grid from the red lines, and is marked `experimental: true`. QRS detection defaults to a small built-in Pan–Tompkins-style detector. `--method neurokit2` or `--method auto` uses NeuroKit2 when that extra is installed. Nothing in this module is a rhythm diagnosis. Helen Cho's synthetic strip has extra RR jitter so the feature table has an irregular example. That is not an atrial-fibrillation call.
+
+## Optional LLM extractor
+
+```bash
+export MEDPARSE_LLM_API_KEY=...
+medparse parse chart.pdf --extractor llm \
+  --llm-base-url https://api.openai.com/v1 \
+  --llm-model gpt-4o-mini
+```
+
+Ollama, on the machine that is already running it:
+
+```python
+from medparse.extract.llm import OllamaClient
+from medparse import parse
+
+doc = parse("chart.pdf", extractor="llm", llm_client=OllamaClient(model="llama3.1"))
+```
+
+The client posts `response_format` with the extractor's JSON Schema and retries once with `json_object` if the server rejects the schema. Confidence is whatever the model returns, clipped to 0–1. Do not point this at a service you are not allowed to send the document to.
+
+## Spark
+
+```python
+from pyspark.sql import SparkSession
+from medparse.spark import SPARK_DDL, parse_paths_pandas
+
+spark = SparkSession.builder.getOrCreate()
+paths = spark.createDataFrame([("/mnt/charts/a.pdf",)], ["path"])
+parsed = paths.mapInPandas(parse_paths_pandas, schema=SPARK_DDL)
+```
+
+One bad file lands in the `error` column. The rest of the batch continues. Workers need Tesseract and Poppler if the files are scans. See `src/medparse/spark.py`.
+
+## Docker
+
+```bash
+docker build -t medparse:0.1.0 .
+docker run --rm -v "$PWD/samples:/data" medparse:0.1.0 parse /data/digital --format json --out /data/out
+```
+
+The image installs Tesseract, Poppler, and DejaVu, plus the `app`, `ecg`, and `llm` extras. `medparse-app` is on `PATH` if you publish port 8731.
+
+## Development
+
+```bash
+pip install -e ".[dev,ecg,llm,ml,docs]"
+ruff check src tests
+ruff format src tests
+pytest
+mkdocs serve
+```
+
+CI (`.github/workflows/ci.yml`) lints and tests on Python 3.10 and 3.12. The release workflow (`.github/workflows/release.yml`) builds an sdist and a wheel and uploads them as artifacts. It does **not** publish to PyPI.
+
+## Documentation
+
+- [Scope of v0.1](SCOPE.md) and the [roadmap](ROADMAP.md), including good first issues
+- [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), [security](SECURITY.md)
+- MkDocs sources in `docs/`
+- Notebook: `notebooks/baseline_model.ipynb`
+- Script: `examples/quickstart.py`
+
+## License
+
+Apache-2.0. Copyright 2026 Rakesh Ramakrishna Pai.

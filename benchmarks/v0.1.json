@@ -1,0 +1,479 @@
+{
+  "definition": "Micro-averaged field precision and recall. See medparse.benchmark module docstring.",
+  "suites": {
+    "digital": {
+      "n_documents": 18,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 586,
+      "fp": 0,
+      "fn": 0
+    },
+    "ecg": {
+      "n_documents": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 20,
+      "fp": 0,
+      "fn": 0
+    },
+    "noisy": {
+      "n_documents": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 237,
+      "fp": 0,
+      "fn": 0
+    },
+    "scans": {
+      "n_documents": 16,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 566,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "overall": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 1409,
+    "fp": 0,
+    "fn": 0
+  },
+  "documents": {
+    "digital": [
+      {
+        "source": "digital/amara_shah_discharge_2026-02-14.pdf",
+        "document_type": "discharge_summary",
+        "tp": 37,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/amara_shah_lab_2025-11-02.pdf",
+        "document_type": "lab_report",
+        "tp": 49,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/amara_shah_lab_2026-02-11.pdf",
+        "document_type": "lab_report",
+        "tp": 55,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/helen_cho_ecg_2026-05-01.pdf",
+        "document_type": "ecg_printout",
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/helen_cho_lab_2026-04-02.pdf",
+        "document_type": "lab_report",
+        "tp": 37,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/helen_cho_lab_2026-05-01.pdf",
+        "document_type": "lab_report",
+        "tp": 34,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/helen_cho_meds_2026-04-02.pdf",
+        "document_type": "medication_list",
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/jonah_ellis_ecg_2026-03-01.pdf",
+        "document_type": "ecg_printout",
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/jonah_ellis_lab_2025-09-15.pdf",
+        "document_type": "lab_report",
+        "tp": 37,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/jonah_ellis_lab_2026-03-01.pdf",
+        "document_type": "lab_report",
+        "tp": 37,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/luis_ortega_discharge_2026-03-08.pdf",
+        "document_type": "discharge_summary",
+        "tp": 36,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/luis_ortega_lab_2025-12-01.pdf",
+        "document_type": "lab_report",
+        "tp": 43,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/luis_ortega_lab_2026-03-04.pdf",
+        "document_type": "lab_report",
+        "tp": 43,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/priya_nair_lab_2026-01-20.pdf",
+        "document_type": "lab_report",
+        "tp": 37,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/priya_nair_meds_2026-01-20.pdf",
+        "document_type": "medication_list",
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/samir_haddad_discharge_2026-01-20.pdf",
+        "document_type": "discharge_summary",
+        "tp": 31,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/samir_haddad_lab_2025-10-10.pdf",
+        "document_type": "lab_report",
+        "tp": 34,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "digital/samir_haddad_lab_2026-01-18.pdf",
+        "document_type": "lab_report",
+        "tp": 34,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    ],
+    "ecg": [
+      {
+        "source": "ecg/helen_cho_ecg_2026-05-01.png",
+        "document_type": "ecg_printout",
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "ecg/jonah_ellis_ecg_2026-03-01.png",
+        "document_type": "ecg_printout",
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    ],
+    "noisy": [
+      {
+        "source": "noisy/amara_shah_lab_2025-11-02.png",
+        "document_type": "lab_report",
+        "tp": 49,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "noisy/helen_cho_lab_2026-04-02.png",
+        "document_type": "lab_report",
+        "tp": 37,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "noisy/jonah_ellis_lab_2025-09-15.png",
+        "document_type": "lab_report",
+        "tp": 37,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "noisy/luis_ortega_lab_2025-12-01.png",
+        "document_type": "lab_report",
+        "tp": 43,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "noisy/priya_nair_lab_2026-01-20.png",
+        "document_type": "lab_report",
+        "tp": 37,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "noisy/samir_haddad_lab_2025-10-10.png",
+        "document_type": "lab_report",
+        "tp": 34,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    ],
+    "scans": [
+      {
+        "source": "scans/amara_shah_discharge_2026-02-14.png",
+        "document_type": "discharge_summary",
+        "tp": 37,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "scans/amara_shah_lab_2025-11-02.png",
+        "document_type": "lab_report",
+        "tp": 49,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "scans/amara_shah_lab_2026-02-11.png",
+        "document_type": "lab_report",
+        "tp": 55,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "scans/helen_cho_lab_2026-04-02.png",
+        "document_type": "lab_report",
+        "tp": 37,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "scans/helen_cho_lab_2026-05-01.png",
+        "document_type": "lab_report",
+        "tp": 34,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "scans/helen_cho_meds_2026-04-02.png",
+        "document_type": "medication_list",
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "scans/jonah_ellis_lab_2025-09-15.png",
+        "document_type": "lab_report",
+        "tp": 37,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "scans/jonah_ellis_lab_2026-03-01.png",
+        "document_type": "lab_report",
+        "tp": 37,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "scans/luis_ortega_discharge_2026-03-08.png",
+        "document_type": "discharge_summary",
+        "tp": 36,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "scans/luis_ortega_lab_2025-12-01.png",
+        "document_type": "lab_report",
+        "tp": 43,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "scans/luis_ortega_lab_2026-03-04.png",
+        "document_type": "lab_report",
+        "tp": 43,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "scans/priya_nair_lab_2026-01-20.png",
+        "document_type": "lab_report",
+        "tp": 37,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "scans/priya_nair_meds_2026-01-20.png",
+        "document_type": "medication_list",
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "scans/samir_haddad_discharge_2026-01-20.png",
+        "document_type": "discharge_summary",
+        "tp": 31,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "scans/samir_haddad_lab_2025-10-10.png",
+        "document_type": "lab_report",
+        "tp": 34,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "source": "scans/samir_haddad_lab_2026-01-18.png",
+        "document_type": "lab_report",
+        "tp": 34,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    ]
+  }
+}

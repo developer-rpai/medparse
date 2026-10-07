@@ -1,0 +1,27 @@
+{
+  "document_type": "medication_list",
+  "effective": "2026-04-02",
+  "patient": {
+    "family": "Cho",
+    "given": [
+      "Helen"
+    ],
+    "birth_date": "1944-09-12",
+    "gender": "female",
+    "mrn": "SYN-10005"
+  },
+  "observations": [],
+  "medications": [
+    {
+      "name": "Warfarin",
+      "dose": 5.0
+    },
+    {
+      "name": "Metoprolol",
+      "dose": 25.0
+    }
+  ],
+  "conditions": [
+    "Atrial fibrillation"
+  ]
+}
