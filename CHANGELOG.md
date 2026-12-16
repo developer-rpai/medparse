@@ -2,6 +2,10 @@
 
 All notable changes to medparse are documented here. The format follows Keep a Changelog, and the project uses semantic versioning.
 
+## 0.1.1 — 2026-12-16
+
+- Fixed FHIR export for documents with a date-only effective time. Observation resources now use `effectiveDateTime`, which accepts a date without a time of day, instead of the invalid `effectiveDate` element that made validation fail.
+
 ## 0.1.0 — 2026-10-07
 
 First public-quality slice. Not published to PyPI.
