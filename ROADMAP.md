@@ -25,7 +25,6 @@ Each of these is scoped so a new contributor can finish it without redesigning t
 - Opt-in de-identification, evaluated only on synthetic tokens.
 - OMOP CDM export.
 - External evaluations (MIMIC-style synthetic notes, PTB-XL features) reported separately from `benchmarks/v0.1.json`.
-- Publishing the wheel to PyPI. The release workflow builds artifacts and stops there on purpose.
 
 ## What will not be built
 

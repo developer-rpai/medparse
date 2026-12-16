@@ -29,7 +29,7 @@ medparse 0.1 is a local toolkit for turning clinical *documents* into structured
 - No terminology server. LDL and eGFR codes are documented compromises, not a full map.
 - No production de-duplication of patients across a health system. MRNs are strings from the page.
 - No authentication, database, or multi-tenant service.
-- The package is publish-ready and is not published to PyPI from this repository's workflows.
+- The package is published on PyPI (`pip install medparse`). The release workflow builds the sdist and wheel as artifacts and does not upload them itself.
 
 ## How to read the benchmark
 
