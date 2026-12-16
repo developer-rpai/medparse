@@ -24,7 +24,7 @@ Digital PDFs use `pdftotext -layout`, then pypdf if Poppler is missing or return
 
 ## OCR
 
-`OCREngine.recognize(image)` returns text plus word boxes. `register_engine(name, factory)` adds an engine. The default name is `tesseract`, PSM 6. Word boxes are grouped into lines, de-hyphenated, and repaired for the OCR mistakes this corpus actually produces (split identifiers, broken decimals, `10*3/uL`, `mmHg`).
+`OCREngine.recognize(image)` returns text plus word boxes. `register_engine(name, factory)` adds an engine. The default name is `tesseract`, PSM 6. `doctr` and `paddleocr` are registered by their modules, which import those libraries only inside `recognize`. Word boxes are grouped into lines, de-hyphenated, and repaired for the OCR mistakes this corpus actually produces (split identifiers, broken decimals, `10*3/uL`, `mmHg`).
 
 ## Extract
 

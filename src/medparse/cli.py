@@ -44,11 +44,22 @@ def parse_cmd(
     llm_base_url: str | None = typer.Option(None, "--llm-base-url"),
     llm_model: str | None = typer.Option(None, "--llm-model"),
     llm_api_key: str | None = typer.Option(None, "--llm-api-key", envvar="MEDPARSE_LLM_API_KEY"),
+    date_order: str = typer.Option(
+        "MDY",
+        "--date-order",
+        help="MDY (default) or DMY for numeric dates such as 04/02/1978.",
+    ),
 ) -> None:
     """Parse a document or a directory into FHIR, flat JSON, Markdown, or HTML."""
 
+    from medparse.errors import ExtractionError
+    from medparse.extract.rules import normalize_date_order
     from medparse.parse import parse
 
+    try:
+        date_order = normalize_date_order(date_order)
+    except ExtractionError as exc:
+        raise typer.BadParameter(str(exc)) from exc
     kind = "md" if fmt.lower() == "markdown" else fmt.lower()
     if kind not in {"fhir", "json", "md", "html"}:
         raise typer.BadParameter("format must be fhir, json, md, or html")
@@ -67,6 +78,7 @@ def parse_cmd(
                 llm_base_url=llm_base_url,
                 llm_model=llm_model,
                 llm_api_key=llm_api_key,
+                date_order=date_order,
             )
         except MedparseError as exc:
             failures += 1

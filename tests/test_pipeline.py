@@ -145,6 +145,60 @@ def test_ecg_features_and_digitizer(tmp_path: Path):
     assert np.allclose(loaded, signal, atol=1e-5)
 
 
+def test_digitizer_does_not_invent_an_edge_qrs(tmp_path: Path):
+    """The right-hand margin of a color printout used to become an extra R peak.
+
+    Jonah Ellis's synthetic strip (seed 11, 72 bpm) has 12 QRS complexes in the
+    CSV. The printout used to report 13, with a final RR near 468 ms, because
+    the padded columns past the ink were read as a ~2 mV spike.
+    """
+
+    signal = synthesize_ecg(fs=250, duration_s=10, hr_bpm=72, jitter_s=0.008, seed=11)
+    source = compute_features(signal, 250, method="builtin")
+    image = tmp_path / "strip.png"
+    render_printout(
+        image,
+        signal,
+        fs=250,
+        header_lines=["ELECTROCARDIOGRAM", "Heart Rate: 72 bpm"],
+        px_per_mm=10,
+    )
+    digitized = digitize_image(image)
+    assert digitized.experimental is True
+    recovered = compute_features(
+        digitized.as_array(),
+        digitized.sampling_rate,
+        method="builtin",
+        experimental_trace=True,
+    )
+    assert recovered.qrs_count == source.qrs_count == 12
+    assert recovered.rr_intervals_ms
+    assert min(recovered.rr_intervals_ms) > 700
+    assert recovered.heart_rate_bpm is not None
+    assert source.heart_rate_bpm is not None
+    assert abs(recovered.heart_rate_bpm - source.heart_rate_bpm) < 2
+    assert float(np.max(np.abs(digitized.as_array()[-4:]))) < 0.6
+
+
+def test_grayscale_printout_estimates_grid_spacing(tmp_path: Path):
+    signal = synthesize_ecg(fs=250, duration_s=4, hr_bpm=72, jitter_s=0.0, seed=2)
+    image = tmp_path / "color.png"
+    render_printout(
+        image,
+        signal,
+        fs=250,
+        header_lines=["ELECTROCARDIOGRAM", "Heart Rate: 72 bpm"],
+        px_per_mm=8,
+    )
+    gray = Image.open(image).convert("L").convert("RGB")
+    digitized = digitize_image(gray)
+    assert digitized.experimental is True
+    assert digitized.px_per_mm is not None
+    assert abs(digitized.px_per_mm - 8) <= 1
+    assert all("Fell back to 10" not in note for note in digitized.notes)
+    assert any("grayscale" in note.lower() for note in digitized.notes)
+
+
 def test_score_counts_a_wrong_value_as_fp_and_fn():
     gold = {
         "document_type": "lab_report",
