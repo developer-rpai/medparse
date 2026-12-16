@@ -5,7 +5,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB)](https://www.python.org/)
 [![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/developer-rpai/medparse/blob/main/LICENSE)
 [![FHIR R4 / R4B](https://img.shields.io/badge/FHIR-R4%20%2F%20R4B-6f42c1)](https://github.com/developer-rpai/medparse/blob/main/docs/fhir.md)
-[![v0.1.1](https://img.shields.io/badge/version-0.1.1-0e6b66)](https://github.com/developer-rpai/medparse/blob/main/CHANGELOG.md)
+[![v0.1.2](https://img.shields.io/badge/version-0.1.2-0e6b66)](https://github.com/developer-rpai/medparse/blob/main/CHANGELOG.md)
 
 Local parsing of clinical documents for analytics and machine learning. medparse reads a PDF or a page image, extracts labs, vitals, medications, and problems, and writes a validated FHIR bundle, a flat JSON record, a readable summary, and tables you can query. An experimental ECG module turns a printout into a one-dimensional trace and computes heart-rate features.
 
@@ -225,8 +225,8 @@ One bad file lands in the `error` column. The rest of the batch continues. Worke
 ## Docker
 
 ```bash
-docker build -t medparse:0.1.1 .
-docker run --rm -v "$PWD/samples:/data" medparse:0.1.1 parse /data/digital --format json --out /data/out
+docker build -t medparse:0.1.2 .
+docker run --rm -v "$PWD/samples:/data" medparse:0.1.2 parse /data/digital --format json --out /data/out
 ```
 
 The image installs Tesseract, Poppler, and DejaVu, plus the `app`, `ecg`, and `llm` extras. `medparse-app` is on `PATH` if you publish port 8731.

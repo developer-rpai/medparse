@@ -2,7 +2,7 @@
 
 All notable changes to medparse are documented here. The format follows Keep a Changelog, and the project uses semantic versioning.
 
-## Unreleased
+## 0.1.2 - 2026-12-16
 
 - README rewritten for people who install from PyPI: `pip install medparse` first, system packages for Debian, Ubuntu, and macOS, and a Quickstart that starts with `medparse generate --out samples --seed 7` because the wheel does not bundle `samples/`.
 - New section, What models and engines it uses, which says what reads each input: the `pypdf` text layer for digital PDFs, Tesseract OCR for scans and images, offline rules and starter dictionaries for extraction, the optional text LLM extractor, and the experimental ECG digitizer.
