@@ -1,10 +1,11 @@
 # medparse
 
+[![PyPI](https://img.shields.io/pypi/v/medparse)](https://pypi.org/project/medparse/)
 [![CI](https://img.shields.io/github/actions/workflow/status/developer-rpai/medparse/ci.yml?branch=main&label=CI)](https://github.com/developer-rpai/medparse/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB)](https://www.python.org/)
 [![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/developer-rpai/medparse/blob/main/LICENSE)
 [![FHIR R4 / R4B](https://img.shields.io/badge/FHIR-R4%20%2F%20R4B-6f42c1)](https://github.com/developer-rpai/medparse/blob/main/docs/fhir.md)
-[![v0.1.0](https://img.shields.io/badge/version-0.1.0-0e6b66)](https://github.com/developer-rpai/medparse/blob/main/CHANGELOG.md)
+[![v0.1.1](https://img.shields.io/badge/version-0.1.1-0e6b66)](https://github.com/developer-rpai/medparse/blob/main/CHANGELOG.md)
 
 Local parsing of clinical documents for analytics and machine learning. medparse reads a PDF or a page image, extracts labs, vitals, medications, and problems, and writes a validated FHIR bundle, a flat JSON record, a readable summary, and tables you can query. An experimental ECG module turns a printout into a one-dimensional trace and computes heart-rate features.
 
@@ -25,6 +26,18 @@ Author: Rakesh Ramakrishna Pai.
 | Analyze | Pandas frames, DuckDB, abnormal-flag and trend charts. |
 | ECG | Experimental printout digitizer, plus CSV and WFDB loaders, HR / RR / HRV / QRS features. |
 | Scale | Optional Spark `mapInPandas` helper that does not import PySpark at import time. |
+
+## What models and engines it uses
+
+medparse does not use an image-generation model, and it has no diagnostic model. Here is what runs at each step:
+
+| Input or step | What runs |
+| --- | --- |
+| Digital PDFs | The embedded text layer is read directly with `pypdf`. No OCR is needed. |
+| Scanned PDFs and page images (PNG, JPG, TIFF) | Tesseract OCR by default, called through `pytesseract`. OCR sits behind a pluggable `OCREngine` registry, so you can register docTR or PaddleOCR yourself. Those engines are not bundled. |
+| Structured extraction | Offline regular expressions and rules, plus starter LOINC and RxNorm dictionaries, by default. Everything runs locally. |
+| Optional LLM extraction | `medparse[llm]` adds an extractor that works with Ollama or OpenAI-compatible text endpoints and asks for JSON Schema output. It reads the text that came from the PDF or from OCR. It is not a vision model. |
+| ECG printout images | Classical image processing traces the waveform, then a Pan-Tompkins-style QRS detector finds beats. NeuroKit2 can be used instead with `medparse[ecg]`. This is experimental. It is not a trained vision model and not a diagnostic model. |
 
 ## Architecture
 
@@ -52,7 +65,9 @@ Provenance (page, bounding box, snippet, confidence) is stored on each extracted
 
 ## Quickstart
 
-System packages the OCR path expects:
+### 1. Install system packages
+
+OCR needs Tesseract, and scanned PDFs need Poppler:
 
 ```bash
 # Debian / Ubuntu
@@ -60,23 +75,58 @@ sudo apt-get install tesseract-ocr tesseract-ocr-eng poppler-utils
 ```
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev,app,ecg,llm,ml]"
+# macOS
+brew install tesseract poppler
 ```
 
-The repository already contains a synthetic cohort under `samples/`. Regenerate it any time:
+### 2. Install medparse from PyPI
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install medparse
+```
+
+To get the optional pieces too:
+
+```bash
+pip install "medparse[app,ecg,llm]"
+```
+
+### 3. Make the sample documents
+
+The PyPI package does not include the `samples/` folder, so generate the synthetic cohort first. The same seed always writes the same files:
 
 ```bash
 medparse generate --out samples --seed 7
-medparse parse samples/digital/amara_shah_lab_2026-02-11.pdf --format fhir --out /tmp/amara.fhir.json
-medparse parse samples/digital/amara_shah_discharge_2026-02-14.pdf --format md
+```
+
+### 4. Parse a digital PDF and a scanned image
+
+```bash
+# Digital PDF: read from the text layer, exported as FHIR
+medparse parse samples/digital/amara_shah_lab_2026-02-11.pdf --format fhir --out amara.fhir.json
+
+# Scanned PNG: read with Tesseract OCR, exported as a Markdown summary
+medparse parse samples/scans/amara_shah_discharge_2026-02-14.png --format md
+
+# The same scan as FHIR
+medparse parse samples/scans/amara_shah_discharge_2026-02-14.png --format fhir --out amara_scan.fhir.json
+```
+
+Leave out `--out` to print the result to the terminal. `--format` can be `fhir`, `json`, `md`, or `html`.
+
+### 5. Analyze, read an ECG, and run the benchmark
+
+```bash
 medparse analyze samples/digital --out medparse-out
 medparse ecg samples/ecg/jonah_ellis_ecg_2026-03-01.csv --out medparse-out/ecg
 medparse benchmark samples
 ```
 
-Python:
+`analyze` writes tables and charts to `medparse-out`. `ecg` also accepts a printout image, for example `samples/ecg/jonah_ellis_ecg_2026-03-01.png`. `benchmark` scores the parsed fields against the generated ground truth.
+
+### Python
 
 ```python
 import medparse
@@ -87,7 +137,9 @@ doc.to_json()      # flat record
 doc.to_markdown()  # readable summary
 ```
 
-Review desk (no network calls, rules extractor only):
+### Review desk
+
+Needs the `app` extra. No network calls, rules extractor only:
 
 ```bash
 medparse-app
@@ -122,7 +174,7 @@ Measured on the bundled corpus (`medparse benchmark samples`, seed 7), 2026-10-0
 
 Read this table as a test of a known layout, not as accuracy on hospital charts. The generator prints DejaVu monospace pages, then the parser reads them. Clean PNGs and the noisy copies (skew, blur, noise, JPEG) are real OCR, and the cleanup was tuned on the errors that generator produces: `Sp02` for SpO2, a split `SYN- 10001`, and a decimal point read as `:.` or `).`. Handwriting, phone photos, and other hospitals' templates are out of scope for v0.1 and will score worse. The full report is `benchmarks/v0.1.json`.
 
-The ECG rows above score the *header text* on the printout (name, date, rate printed on the page). Trace fidelity is a separate check: on the synthetic strip, the digitizer's correlation with the source signal is above 0.8 and the recovered heart rate is within 8 bpm. That module is experimental. See [docs/ecg.md](docs/ecg.md).
+The ECG rows above score the *header text* on the printout (name, date, rate printed on the page). Trace fidelity is a separate check: on the synthetic strip, the digitizer's correlation with the source signal is above 0.8 and the recovered heart rate is within 8 bpm. That module is experimental. See [docs/ecg.md](https://github.com/developer-rpai/medparse/blob/main/docs/ecg.md).
 
 ## Terminology caveats
 
@@ -135,7 +187,7 @@ The LOINC and RxNorm files are starter dictionaries, not a terminology service.
 
 ## ECG, briefly
 
-`medparse ecg` accepts a printout image, a CSV (`signal_mv`, optional `# fs=`), or a WFDB header. Image digitizing assumes 25 mm/s and 10 mm/mV, estimates the grid from the red lines, and is marked `experimental: true`. QRS detection defaults to a small built-in Pan–Tompkins-style detector. `--method neurokit2` or `--method auto` uses NeuroKit2 when that extra is installed. Nothing in this module is a rhythm diagnosis. Helen Cho's synthetic strip has extra RR jitter so the feature table has an irregular example. That is not an atrial-fibrillation call.
+`medparse ecg` accepts a printout image, a CSV (`signal_mv`, optional `# fs=`), or a WFDB header. Image digitizing assumes 25 mm/s and 10 mm/mV, estimates the grid from the red lines, and is marked `experimental: true`. QRS detection defaults to a small built-in Pan-Tompkins-style detector. `--method neurokit2` or `--method auto` uses NeuroKit2 when that extra is installed. Nothing in this module is a rhythm diagnosis. Helen Cho's synthetic strip has extra RR jitter so the feature table has an irregular example. That is not an atrial-fibrillation call.
 
 ## Optional LLM extractor
 
@@ -155,7 +207,7 @@ from medparse import parse
 doc = parse("chart.pdf", extractor="llm", llm_client=OllamaClient(model="llama3.1"))
 ```
 
-The client posts `response_format` with the extractor's JSON Schema and retries once with `json_object` if the server rejects the schema. Confidence is whatever the model returns, clipped to 0–1. Do not point this at a service you are not allowed to send the document to.
+The client posts `response_format` with the extractor's JSON Schema and retries once with `json_object` if the server rejects the schema. Confidence is whatever the model returns, clipped to 0-1. Do not point this at a service you are not allowed to send the document to.
 
 ## Spark
 
@@ -168,13 +220,13 @@ paths = spark.createDataFrame([("/mnt/charts/a.pdf",)], ["path"])
 parsed = paths.mapInPandas(parse_paths_pandas, schema=SPARK_DDL)
 ```
 
-One bad file lands in the `error` column. The rest of the batch continues. Workers need Tesseract and Poppler if the files are scans. See `src/medparse/spark.py`.
+One bad file lands in the `error` column. The rest of the batch continues. Workers need Tesseract and Poppler if the files are scans. See [src/medparse/spark.py](https://github.com/developer-rpai/medparse/blob/main/src/medparse/spark.py).
 
 ## Docker
 
 ```bash
-docker build -t medparse:0.1.0 .
-docker run --rm -v "$PWD/samples:/data" medparse:0.1.0 parse /data/digital --format json --out /data/out
+docker build -t medparse:0.1.1 .
+docker run --rm -v "$PWD/samples:/data" medparse:0.1.1 parse /data/digital --format json --out /data/out
 ```
 
 The image installs Tesseract, Poppler, and DejaVu, plus the `app`, `ecg`, and `llm` extras. `medparse-app` is on `PATH` if you publish port 8731.
@@ -182,23 +234,29 @@ The image installs Tesseract, Poppler, and DejaVu, plus the `app`, `ecg`, and `l
 ## Development
 
 ```bash
-pip install -e ".[dev,ecg,llm,ml,docs]"
+git clone https://github.com/developer-rpai/medparse.git
+cd medparse
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev,app,ecg,llm,ml,docs]"
 ruff check src tests
 ruff format src tests
 pytest
 mkdocs serve
 ```
 
-CI (`.github/workflows/ci.yml`) lints and tests on Python 3.10 and 3.12. The release workflow (`.github/workflows/release.yml`) builds an sdist and a wheel and uploads them as artifacts. It does **not** publish to PyPI.
+A clone already has the synthetic cohort under `samples/`. Regenerate it any time with `medparse generate --out samples --seed 7`.
+
+CI ([`.github/workflows/ci.yml`](https://github.com/developer-rpai/medparse/blob/main/.github/workflows/ci.yml)) lints and tests on Python 3.10 and 3.12. medparse is published on PyPI, so `pip install medparse` installs the latest release. The release workflow ([`.github/workflows/release.yml`](https://github.com/developer-rpai/medparse/blob/main/.github/workflows/release.yml)) builds the sdist and wheel and uploads them as workflow artifacts.
 
 ## Documentation
 
-- [Scope of v0.1](SCOPE.md) and the [roadmap](ROADMAP.md), including good first issues
-- [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), [security](SECURITY.md)
-- MkDocs sources in `docs/`
-- Notebook: `notebooks/baseline_model.ipynb`
-- Script: `examples/quickstart.py`
+- [Scope of v0.1](https://github.com/developer-rpai/medparse/blob/main/SCOPE.md) and the [roadmap](https://github.com/developer-rpai/medparse/blob/main/ROADMAP.md), including good first issues
+- [Contributing](https://github.com/developer-rpai/medparse/blob/main/CONTRIBUTING.md), [code of conduct](https://github.com/developer-rpai/medparse/blob/main/CODE_OF_CONDUCT.md), [security](https://github.com/developer-rpai/medparse/blob/main/SECURITY.md)
+- [MkDocs sources in docs/](https://github.com/developer-rpai/medparse/tree/main/docs)
+- [Notebook: notebooks/baseline_model.ipynb](https://github.com/developer-rpai/medparse/blob/main/notebooks/baseline_model.ipynb)
+- [Script: examples/quickstart.py](https://github.com/developer-rpai/medparse/blob/main/examples/quickstart.py)
 
 ## License
 
-Apache-2.0. Copyright 2026 Rakesh Ramakrishna Pai.
+[Apache-2.0](https://github.com/developer-rpai/medparse/blob/main/LICENSE). Copyright 2026 Rakesh Ramakrishna Pai.

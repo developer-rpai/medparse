@@ -1,7 +1,7 @@
 name: Release
 
 # Builds an sdist and a wheel and uploads them as workflow artifacts.
-# This workflow does not publish to PyPI. Publishing is a later, explicit decision.
+# medparse releases are published on PyPI separately. This workflow does not upload to PyPI.
 
 on:
   workflow_dispatch:
