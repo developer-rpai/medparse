@@ -213,10 +213,9 @@ def _observation(doc: ParsedDocument, obs, resource_id: str, patient_ref: str) -
     }
     when = _fhir_datetime(obs.effective or doc.effective)
     if when:
-        if "T" in when:
-            resource["effectiveDateTime"] = when
-        else:
-            resource["effectiveDate"] = when
+        # FHIR dateTime accepts a date-only value, so keep the original precision.
+        # "effectiveDate" is not a valid Observation element.
+        resource["effectiveDateTime"] = when
     if obs.value is not None:
         quantity: dict[str, Any] = {"value": obs.value, "unit": obs.unit or obs.ucum}
         if obs.comparator:

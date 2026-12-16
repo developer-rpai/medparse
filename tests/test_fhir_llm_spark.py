@@ -146,3 +146,41 @@ def test_spark_parses_text_pdf(tmp_path: Path):
     payload = json.loads(out.loc[0, "flat_json"])
     assert payload["patient"]["mrn"] == "SYN-10001"
     assert out.loc[0, "n_observations"] >= 1
+
+
+DATE_ONLY_DISCHARGE = """
+DISCHARGE SUMMARY
+SYNTHETIC DOCUMENT - NOT REAL PHI - NOT FOR CLINICAL USE
+Patient: Amara Shah
+DOB: 1978-04-02
+MRN: SYN-10001
+Sex: F
+Discharged: 2026-02-14
+
+Problems
+- Type 2 diabetes mellitus
+- Essential hypertension
+
+Medications
+- Metformin 500 mg PO BID
+
+Results
+Glucose         128      mg/dL            70-99       H
+"""
+
+
+def test_fhir_bundle_validates_for_date_only_document():
+    # Regression: date-only documents used to fail validation because
+    # Observation was written with the invalid "effectiveDate" element.
+    doc = parse_text(DATE_ONLY_DISCHARGE, source_name="inline.txt")
+    assert doc.effective == "2026-02-14"
+    bundle = doc.to_fhir()
+    Bundle.model_validate(bundle)
+    resources = [entry["resource"] for entry in bundle["entry"]]
+    observations = [r for r in resources if r["resourceType"] == "Observation"]
+    assert observations
+    for observation in observations:
+        assert "effectiveDate" not in observation
+        assert observation["effectiveDateTime"] == "2026-02-14"
+    report = next(r for r in resources if r["resourceType"] == "DiagnosticReport")
+    assert report["effectiveDateTime"].startswith("2026-02-14")
