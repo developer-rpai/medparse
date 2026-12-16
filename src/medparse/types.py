@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 Flag = Literal["", "N", "L", "H", "LL", "HH", "A"]
 Gender = Literal["male", "female", "other", "unknown"]
@@ -79,8 +79,16 @@ class MedicationRec(BaseModel):
     dose_unit: str | None = None
     route: str | None = None
     frequency: str | None = None
+    frequency_per_day: float | None = None
     confidence: float = 0.0
     provenance: Provenance = Field(default_factory=Provenance)
+
+    @model_validator(mode="after")
+    def _fill_frequency_per_day(self) -> MedicationRec:
+        from medparse.normalize.frequency import frequency_per_day
+
+        self.frequency_per_day = frequency_per_day(self.frequency)
+        return self
 
 
 class ConditionRec(BaseModel):

@@ -27,6 +27,7 @@ def parse(
     llm_base_url: str | None = None,
     llm_model: str | None = None,
     llm_api_key: str | None = None,
+    date_order: str = "MDY",
     max_bytes: int = 25_000_000,
 ) -> ParsedDocument:
     """Parse one PDF or image into a :class:`ParsedDocument`.
@@ -34,6 +35,9 @@ def parse(
     The default extractor is the offline rule baseline. ``extractor="llm"``
     uses an OpenAI-compatible endpoint. Pass ``llm_client`` to supply your own
     client (including :class:`medparse.extract.llm.OllamaClient`).
+
+    ``date_order`` is ``MDY`` (the default) or ``DMY``. Numeric dates such as
+    ``04/02/1978`` follow that order. ISO dates do not.
     """
 
     loaded = ingest(path, ocr=ocr, engine=ocr_engine, max_bytes=max_bytes)
@@ -50,6 +54,7 @@ def parse(
         llm_base_url=llm_base_url,
         llm_model=llm_model,
         llm_api_key=llm_api_key,
+        date_order=date_order,
     )
 
 
@@ -62,8 +67,12 @@ def parse_text(
     llm_base_url: str | None = None,
     llm_model: str | None = None,
     llm_api_key: str | None = None,
+    date_order: str = "MDY",
 ) -> ParsedDocument:
-    """Parse a document that is already text. Useful for tests and digital notes."""
+    """Parse a document that is already text. Useful for tests and digital notes.
+
+    ``date_order`` matches :func:`parse`: ``MDY`` by default, or ``DMY``.
+    """
 
     pages = [IngestedPage(page=1, text=text or "")]
     return _from_pages(
@@ -79,6 +88,7 @@ def parse_text(
         llm_base_url=llm_base_url,
         llm_model=llm_model,
         llm_api_key=llm_api_key,
+        date_order=date_order,
     )
 
 
@@ -96,6 +106,7 @@ def _from_pages(
     llm_base_url: str | None,
     llm_model: str | None,
     llm_api_key: str | None,
+    date_order: str,
 ) -> ParsedDocument:
     engine = _build_extractor(
         extractor,
@@ -103,6 +114,7 @@ def _from_pages(
         llm_base_url=llm_base_url,
         llm_model=llm_model,
         llm_api_key=llm_api_key,
+        date_order=date_order,
     )
     extracted = engine.extract(pages)
     blob = "\n".join(page.text for page in pages)
@@ -148,10 +160,11 @@ def _build_extractor(
     llm_base_url: str | None,
     llm_model: str | None,
     llm_api_key: str | None,
+    date_order: str,
 ):
     key = (name or "rules").strip().lower()
     if key == "rules":
-        return RulesExtractor()
+        return RulesExtractor(date_order=date_order)
     if key != "llm":
         raise ExtractionError(f"Unknown extractor {name!r}. Use 'rules' or 'llm'.")
     if llm_client is None:
@@ -163,4 +176,4 @@ def _build_extractor(
         if llm_api_key:
             kwargs["api_key"] = llm_api_key
         llm_client = OpenAICompatibleClient(**kwargs)
-    return LLMExtractor(llm_client)
+    return LLMExtractor(llm_client, date_order=date_order)

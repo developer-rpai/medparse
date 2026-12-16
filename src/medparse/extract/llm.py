@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from medparse.errors import ExtractionError
 from medparse.extract.base import Extraction
-from medparse.extract.rules import _document_type, _gender, _parse_datetime, _split_name
+from medparse.extract.rules import _document_type, _gender, _parse_datetime, _split_name, normalize_date_order
 from medparse.ingest import IngestedPage
 from medparse.types import ConditionRec, MedicationRec, ObservationRec, PatientInfo, Provenance
 
@@ -158,8 +158,9 @@ class OllamaClient(OpenAICompatibleClient):
 class LLMExtractor:
     name = "llm"
 
-    def __init__(self, client: LLMClient) -> None:
+    def __init__(self, client: LLMClient, date_order: str = "MDY") -> None:
         self.client = client
+        self.date_order = normalize_date_order(date_order)
 
     def extract(self, pages: list[IngestedPage]) -> Extraction:
         text = "\n\n".join(f"--- page {page.page} ---\n{page.text}" for page in pages)
@@ -185,7 +186,7 @@ class LLMExtractor:
         warnings = []
         if truncated:
             warnings.append("Document text was truncated to 12000 characters before the LLM call.")
-        return _to_extraction(payload, pages, warnings)
+        return _to_extraction(payload, pages, warnings, date_order=self.date_order)
 
 
 def _load_json_object(content: str) -> dict[str, Any]:
@@ -213,6 +214,7 @@ def _to_extraction(
     payload: _LLMPayload,
     pages: list[IngestedPage],
     warnings: list[str],
+    date_order: str = "MDY",
 ) -> Extraction:
     family = payload.patient.family
     given = list(payload.patient.given)
@@ -221,7 +223,7 @@ def _to_extraction(
     gender = _gender(payload.patient.gender)
     birth = payload.patient.birth_date
     if birth:
-        birth = _parse_datetime(birth) or birth
+        birth = _parse_datetime(birth, date_order=date_order) or birth
         if "T" in birth:
             birth = birth.split("T", 1)[0]
     patient = PatientInfo(
@@ -280,7 +282,7 @@ def _to_extraction(
     }:
         blob = "\n".join(page.text for page in pages)
         doc_type = _document_type(blob)
-    effective = _parse_datetime(payload.effective) if payload.effective else None
+    effective = _parse_datetime(payload.effective, date_order=date_order) if payload.effective else None
     return Extraction(
         document_type=doc_type,  # type: ignore[arg-type]
         effective=effective,

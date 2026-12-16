@@ -5,7 +5,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB)](https://www.python.org/)
 [![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/developer-rpai/medparse/blob/main/LICENSE)
 [![FHIR R4 / R4B](https://img.shields.io/badge/FHIR-R4%20%2F%20R4B-6f42c1)](https://github.com/developer-rpai/medparse/blob/main/docs/fhir.md)
-[![v0.1.2](https://img.shields.io/badge/version-0.1.2-0e6b66)](https://github.com/developer-rpai/medparse/blob/main/CHANGELOG.md)
+[![v0.1.3](https://img.shields.io/badge/version-0.1.3-0e6b66)](https://github.com/developer-rpai/medparse/blob/main/CHANGELOG.md)
 
 Local parsing of clinical documents for analytics and machine learning. medparse reads a PDF or a page image, extracts labs, vitals, medications, and problems, and writes a validated FHIR bundle, a flat JSON record, a readable summary, and tables you can query. An experimental ECG module turns a printout into a one-dimensional trace and computes heart-rate features.
 
@@ -18,7 +18,7 @@ Author: Rakesh Ramakrishna Pai.
 | Stage | What it does |
 | --- | --- |
 | Ingest | Digital PDFs (text layer), scanned PDFs, PNG, JPG, TIFF, including multi-page TIFF. |
-| OCR | Tesseract through a pluggable `OCREngine`. Register docTR or PaddleOCR without changing the pipeline. |
+| OCR | Tesseract through a pluggable `OCREngine`. Optional docTR and PaddleOCR adapters (`medparse[doctr]`, `medparse[paddle]`) register on import and load their libraries only when selected. |
 | Extract | Offline rules and a small dictionary. Optional OpenAI-compatible or Ollama extractor with JSON Schema output and confidence scores. |
 | Normalize | Starter LOINC and RxNorm tables, UCUM tags, pint conversions, SI companions for common chemistry. |
 | Export | FHIR R4-shaped Bundle validated with `fhir.resources` R4B, plus a flat JSON schema. |
@@ -34,7 +34,7 @@ medparse does not use an image-generation model, and it has no diagnostic model.
 | Input or step | What runs |
 | --- | --- |
 | Digital PDFs | The embedded text layer is read directly with `pypdf`. No OCR is needed. |
-| Scanned PDFs and page images (PNG, JPG, TIFF) | Tesseract OCR by default, called through `pytesseract`. OCR sits behind a pluggable `OCREngine` registry, so you can register docTR or PaddleOCR yourself. Those engines are not bundled. |
+| Scanned PDFs and page images (PNG, JPG, TIFF) | Tesseract OCR by default, called through `pytesseract`. Optional extras register docTR (`medparse[doctr]`) and PaddleOCR (`medparse[paddle]`). Those libraries are not imported unless you select them, and their model weights are not vendored. |
 | Structured extraction | Offline regular expressions and rules, plus starter LOINC and RxNorm dictionaries, by default. Everything runs locally. |
 | Optional LLM extraction | `medparse[llm]` adds an extractor that works with Ollama or OpenAI-compatible text endpoints and asks for JSON Schema output. It reads the text that came from the PDF or from OCR. It is not a vision model. |
 | ECG printout images | Classical image processing traces the waveform, then a Pan-Tompkins-style QRS detector finds beats. NeuroKit2 can be used instead with `medparse[ecg]`. This is experimental. It is not a trained vision model and not a diagnostic model. |
@@ -137,6 +137,10 @@ doc.to_json()      # flat record
 doc.to_markdown()  # readable summary
 ```
 
+Numeric dates such as `04/02/1978` are read month-first. The default `date_order` is `MDY`, so that string is April 2, 1978. Pass `date_order="DMY"` to `medparse.parse` (or `--date-order DMY` on the CLI) to read it as February 4, 1978. ISO dates (`1978-04-02`) are not reordered.
+
+Medication lines keep the printed frequency. `daily`, `BID`, `TID`, `QHS`, and `q8h` also set `frequency_per_day` (1, 2, 3, 1, and 3). Any other frequency stays `None`.
+
 ### Review desk
 
 Needs the `app` extra. No network calls, rules extractor only:
@@ -157,6 +161,17 @@ medparse-app
 | `ml` | `medparse[ml]` | scikit-learn baseline notebook |
 | `docs` | `medparse[docs]` | MkDocs Material |
 | `dev` | `medparse[dev]` | pytest, coverage, ruff, httpx, scikit-learn |
+| `doctr` | `medparse[doctr]` | docTR OCR engine (`ocr="doctr"`). python-doctr 1.2+ needs Python 3.11. Weights download on first use. |
+| `paddle` | `medparse[paddle]` | PaddleOCR engine (`ocr="paddleocr"`). Install the CPU runtime first (see below). Weights download on first use. |
+
+PaddleOCR does not install its runtime. On CPU:
+
+```bash
+python -m pip install paddlepaddle==3.2.0 -i https://www.paddlepaddle.org.cn/packages/stable/cpu/
+pip install "medparse[paddle]"
+```
+
+Then `medparse parse scan.png --ocr paddleocr`. docTR is `medparse parse scan.png --ocr doctr` after `pip install "medparse[doctr]"`. Neither extra is required for the default Tesseract install.
 
 ## Benchmark
 
@@ -175,6 +190,19 @@ Measured on the bundled corpus (`medparse benchmark samples`, seed 7), 2026-10-0
 Read this table as a test of a known layout, not as accuracy on hospital charts. The generator prints DejaVu monospace pages, then the parser reads them. Clean PNGs and the noisy copies (skew, blur, noise, JPEG) are real OCR, and the cleanup was tuned on the errors that generator produces: `Sp02` for SpO2, a split `SYN- 10001`, and a decimal point read as `:.` or `).`. Handwriting, phone photos, and other hospitals' templates are out of scope for v0.1 and will score worse. The full report is `benchmarks/v0.1.json`.
 
 The ECG rows above score the *header text* on the printout (name, date, rate printed on the page). Trace fidelity is a separate check: on the synthetic strip, the digitizer's correlation with the source signal is above 0.8 and the recovered heart rate is within 8 bpm. That module is experimental. See [docs/ecg.md](https://github.com/developer-rpai/medparse/blob/main/docs/ecg.md).
+
+## What could come next
+
+0.1.3 already includes optional docTR and PaddleOCR engines, a `MDY`/`DMY` date-order switch (default month-first), the short chemistry aliases, and a small medication frequency map. The items below are later possibilities. They are not in this release.
+
+- **Handwriting.** medparse reads printed, print-like pages. A later version could try handwriting as its own experimental path, with a separate score that is not folded into the synthetic benchmark table.
+- **DICOM metadata.** Study date, modality, and the patient module from a DICOM header. Not the pixels, and not a reading of the image.
+- **De-identification.** An opt-in mode, tested only on synthetic stand-in tokens, and documented as incomplete. medparse does not scrub a real chart.
+- **A wider medication dictionary.** `daily`, `BID`, `TID`, `QHS`, and `q8h` already become `frequency_per_day`. A later release could recognize more RxNorm ingredients. It would not invent dose-form codes.
+- **OMOP export.** The tables this model already has: person, condition, drug exposure, and measurement.
+- **Evaluations outside this repository.** A harness that can point at a folder of public or synthetic charts without copying them into git. A MIMIC-style note set, and a public ECG set such as PTB-XL for the waveform feature path (a file in, a feature table out), would be reported on their own. Those numbers stay separate from `benchmarks/v0.1.json` and from the printout digitizer.
+
+medparse will not add a diagnostic model, an image-generation model, or a hosted service that accepts uploads of real charts.
 
 ## Terminology caveats
 
@@ -225,8 +253,8 @@ One bad file lands in the `error` column. The rest of the batch continues. Worke
 ## Docker
 
 ```bash
-docker build -t medparse:0.1.2 .
-docker run --rm -v "$PWD/samples:/data" medparse:0.1.2 parse /data/digital --format json --out /data/out
+docker build -t medparse:0.1.3 .
+docker run --rm -v "$PWD/samples:/data" medparse:0.1.3 parse /data/digital --format json --out /data/out
 ```
 
 The image installs Tesseract, Poppler, and DejaVu, plus the `app`, `ecg`, and `llm` extras. `medparse-app` is on `PATH` if you publish port 8731.
