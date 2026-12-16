@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 
+from medparse.errors import ExtractionError
 from medparse.extract.base import Extraction
 from medparse.ingest import IngestedPage
 from medparse.ocr.cleanup import lines_from_words, repair_line
@@ -130,11 +131,14 @@ _VITALS: list[tuple[str, re.Pattern[str], str, str]] = [
 class RulesExtractor:
     name = "rules"
 
+    def __init__(self, date_order: str = "MDY") -> None:
+        self.date_order = normalize_date_order(date_order)
+
     def extract(self, pages: list[IngestedPage]) -> Extraction:
         lines = _iter_lines(pages)
         blob = "\n".join(line["text"] for line in lines)
-        patient = _patient_from_lines(lines)
-        effective = _first_datetime(lines)
+        patient = _patient_from_lines(lines, date_order=self.date_order)
+        effective = _first_datetime(lines, date_order=self.date_order)
         doc_type = _document_type(blob)
         observations: list[ObservationRec] = []
         medications: list[MedicationRec] = []
@@ -241,7 +245,16 @@ def _section_name(line: str) -> str | None:
     return _SECTIONS.get(key)
 
 
-def _patient_from_lines(lines: list[dict]) -> PatientInfo:
+def normalize_date_order(value: str) -> str:
+    """Return ``MDY`` or ``DMY``. The default reading of ``04/02/1978`` is MDY."""
+
+    key = (value or "").strip().upper()
+    if key not in {"MDY", "DMY"}:
+        raise ExtractionError(f"date_order must be MDY or DMY, got {value!r}.")
+    return key
+
+
+def _patient_from_lines(lines: list[dict], date_order: str = "MDY") -> PatientInfo:
     family = ""
     given: list[str] = []
     birth = None
@@ -255,7 +268,7 @@ def _patient_from_lines(lines: list[dict]) -> PatientInfo:
             continue
         matched = _DOB_RE.match(text)
         if matched and birth is None:
-            birth = _parse_datetime(matched.group(1))
+            birth = _parse_datetime(matched.group(1), date_order=date_order)
             if birth and "T" in birth:
                 birth = birth.split("T", 1)[0]
             continue
@@ -311,7 +324,16 @@ def _gender(raw: str) -> str:
     }.get(key, "unknown")
 
 
-def _parse_datetime(value: str) -> str | None:
+def _parse_datetime(value: str, date_order: str = "MDY") -> str | None:
+    """Parse an ISO date or a numeric ``MM/DD/YYYY`` / ``DD/MM/YYYY`` date.
+
+    ``date_order`` chooses the numeric reading. ``MDY`` (the default) reads
+    ``04/02/1978`` as 2 April 1978. ``DMY`` reads that same string as 4 February
+    1978. ISO dates are not reordered. An impossible month or day is left unread
+    rather than swapped into the other order.
+    """
+
+    order = normalize_date_order(date_order)
     matched = re.search(r"(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?", value.strip())
     if matched:
         date = f"{matched.group(1)}-{matched.group(2)}-{matched.group(3)}"
@@ -320,17 +342,21 @@ def _parse_datetime(value: str) -> str | None:
         return date
     matched = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", value)
     if matched:
-        month, day, year = int(matched.group(1)), int(matched.group(2)), int(matched.group(3))
+        first, second, year = int(matched.group(1)), int(matched.group(2)), int(matched.group(3))
+        if order == "DMY":
+            day, month = first, second
+        else:
+            month, day = first, second
         if 1 <= month <= 12 and 1 <= day <= 31:
             return f"{year:04d}-{month:02d}-{day:02d}"
     return None
 
 
-def _first_datetime(lines: list[dict]) -> str | None:
+def _first_datetime(lines: list[dict], date_order: str = "MDY") -> str | None:
     for line in lines:
         matched = _WHEN_RE.match(line["text"])
         if matched:
-            parsed = _parse_datetime(matched.group(1))
+            parsed = _parse_datetime(matched.group(1), date_order=date_order)
             if parsed:
                 return parsed
     return None

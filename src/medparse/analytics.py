@@ -105,6 +105,7 @@ def records_to_frames(documents: list[ParsedDocument]) -> dict[str, pd.DataFrame
                     "dose_unit": med.dose_unit,
                     "route": med.route,
                     "frequency": med.frequency,
+                    "frequency_per_day": med.frequency_per_day,
                 }
             )
         for condition in doc.conditions:

@@ -37,10 +37,12 @@ Gold files are written by the generator from the structured cohort, not by runni
 
 ## v0.2 (intended)
 
-- A second OCR engine, docTR or PaddleOCR, as a registered plugin with the same `OCREngine` protocol.
+Shipped in 0.1.3, ahead of this list: docTR and PaddleOCR as registered engines, the `MDY`/`DMY` date-order flag (default `MDY`), and medication frequency normalization for `daily`, `BID`, `TID`, `QHS`, and `q8h`.
+
+Still intended:
+
 - Handwriting as an explicit experimental path, scored separately and not mixed into the v0.1 table.
-- Date-order flag (`MDY` vs `DMY`) so non-US charts do not silently swap the birth date.
-- Medication frequency normalization (`BID` to a structured frequency) and a wider RxNorm ingredient table.
+- A wider RxNorm ingredient table.
 - DICOM *metadata* only (study date, modality, patient module), not pixel diagnosis.
 - A de-identification mode that is opt-in, tested on synthetic PHI-like tokens, and documented as incomplete.
 - Evaluation harness that can point at an external folder of public or synthetic charts without copying them into git.
