@@ -14,7 +14,7 @@ medparse parse samples/digital/amara_shah_lab_2026-02-11.pdf --format fhir --out
 medparse parse samples/scans/amara_shah_lab_2026-02-11.png --format html --out amara.html
 ```
 
-`--format` is `fhir`, `json`, `md`, or `html`. `--ocr` is `auto` (default), `off`, `force`, or a registered engine name. A directory is parsed file by file. One bad file is reported and the command exits non-zero after the rest finish.
+`--format` is `fhir`, `json`, `md`, or `html`. `--ocr` is `auto` (default), `off`, `force`, or a registered engine name (`doctr`, `paddleocr` when those extras are installed). `--date-order` is `MDY` (default) or `DMY` for numeric dates such as `04/02/1978`. A directory is parsed file by file. One bad file is reported and the command exits non-zero after the rest finish.
 
 ```python
 import medparse

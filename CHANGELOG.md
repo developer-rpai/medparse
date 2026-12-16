@@ -2,6 +2,15 @@
 
 All notable changes to medparse are documented here. The format follows Keep a Changelog, and the project uses semantic versioning.
 
+## 0.1.3 - 2026-12-16
+
+- Numeric dates take `date_order` `MDY` (the default) or `DMY` on `RulesExtractor`, `medparse.parse`, `parse_text`, and `medparse parse --date-order`. `04/02/1978` is April 2, 1978 unless you ask for day-first. ISO dates are unchanged.
+- LOINC aliases `T Bili` and `Hb A1c` join the short chemistry panel (`Hgb`, `Plt`, `BUN`, `Alk Phos` were already mapped). LDL stays 2089-1.
+- Medication frequencies `daily`, `BID`, `TID`, `QHS`, and `q8h` set `frequency_per_day`. The printed frequency is kept. Other strings stay null.
+- The ECG digitizer no longer treats the uninked margin of a color printout as an extra QRS. Grayscale pages estimate `px_per_mm` from the grid. The module stays experimental and does not call a rhythm.
+- Optional OCR adapters: `medparse[doctr]` registers `doctr`, and `medparse[paddle]` registers `paddleocr`. Imports stay lazy, and model weights are not vendored.
+- README section "What could come next" lists later possibilities (handwriting, DICOM metadata, opt-in de-identification, a wider RxNorm table, OMOP export, and external evaluations). Those items are not in this release.
+
 ## 0.1.2 - 2026-12-16
 
 - README rewritten for people who install from PyPI: `pip install medparse` first, system packages for Debian, Ubuntu, and macOS, and a Quickstart that starts with `medparse generate --out samples --seed 7` because the wheel does not bundle `samples/`.

@@ -59,6 +59,8 @@ spark = ["pyspark>=3.5"]
 app = ["plotly>=5.20", "streamlit>=1.40"]
 ml = ["scikit-learn>=1.4"]
 docs = ["mkdocs-material>=9.5"]
+doctr = ["python-doctr>=0.8"]
+paddle = ["paddleocr>=2.7"]
 dev = [
   "httpx>=0.27",
   "pytest>=8.0",

@@ -19,9 +19,9 @@ Assumptions, which are the usual paper defaults and are wrong for some devices:
 - the isoelectric line is near the median of the trace
 - one trace column is one sample
 
-The page is cropped to the red grid. Channels are converted to a wider integer before the redness test, because an 8-bit addition overflows and paints the page red. Dark pixels (gray under 90) form the trace. Each column contributes the center of its longest dark run, then a short median filter. If the grid spacing cannot be measured, the code falls back to 10 px/mm and says so in `notes`.
+The page is cropped to the red grid. Channels are converted to a wider integer before the redness test, because an 8-bit addition overflows and paints the page red. Dark pixels (gray under 90) form the trace. Each column contributes the center of its longest dark run, then a short median filter. Columns outside that inked span are dropped, so the padded margin is not read as an extra beat. If the grid spacing cannot be measured, the code falls back to 10 px/mm and says so in `notes`.
 
-Grayscale photocopies, perspective photos, overlapping leads, and handwriting are not supported. Do not treat the trace as a measurement.
+A grayscale photocopy has no red grid. Spacing is estimated from the darker vertical lines, and `px_per_mm` is that estimate rather than the 10 px/mm default when the grid is visible. The trace is still experimental. Perspective photos, overlapping leads, and handwriting are not supported. Do not treat the trace as a measurement, and do not read a rhythm from it.
 
 ## Features
 
