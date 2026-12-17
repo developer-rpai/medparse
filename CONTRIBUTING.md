@@ -16,7 +16,7 @@ Python 3.10 or newer. Tesseract and Poppler must be on `PATH` for the OCR tests.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev,ecg,llm,ml,docs]"
+pip install -e ".[dev,ecg,llm,ml,docs,ui]"
 pre-commit install   # optional
 ruff check src tests
 pytest

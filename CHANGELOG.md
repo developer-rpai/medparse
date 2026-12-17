@@ -2,6 +2,12 @@
 
 All notable changes to medparse are documented here. The format follows Keep a Changelog, and the project uses semantic versioning.
 
+## 0.1.4 - 2026-12-17
+
+- Optional local web UI: `pip install "medparse[ui]"` and `medparse ui`. The page binds to `127.0.0.1` port `8000` by default, serves itself with no external assets, and parses files in a temporary directory that is deleted after the response. It does not upload files. A non-loopback `--host` is accepted only when you pass it, and the command warns.
+- The page can render a synthetic lab PDF, a scanned discharge PNG, and an ECG CSV or printout on demand, or open a local PDF, PNG, JPG, or ECG file. Controls are `date_order` (`MDY` or `DMY`), an OCR picker that shows which engines are installed, and Document Parse versus the experimental ECG digitizer. Output is tables (including medication `frequency_per_day`), a FHIR R4 Bundle with copy and download, Markdown, and an ECG waveform plot. The ECG view is marked experimental and is not a diagnostic tool.
+- `medparse` without the `ui` extra does not import FastAPI or Uvicorn. `medparse ui` without the extra prints `pip install 'medparse[ui]'` and exits.
+
 ## 0.1.3 - 2026-12-16
 
 - Numeric dates take `date_order` `MDY` (the default) or `DMY` on `RulesExtractor`, `medparse.parse`, `parse_text`, and `medparse parse --date-order`. `04/02/1978` is April 2, 1978 unless you ask for day-first. ISO dates are unchanged.
