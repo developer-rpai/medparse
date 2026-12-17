@@ -6,6 +6,9 @@
 [![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/developer-rpai/medparse/blob/main/LICENSE)
 [![FHIR R4 / R4B](https://img.shields.io/badge/FHIR-R4%20%2F%20R4B-6f42c1)](https://github.com/developer-rpai/medparse/blob/main/docs/fhir.md)
 [![v0.1.4](https://img.shields.io/badge/version-0.1.4-0e6b66)](https://github.com/developer-rpai/medparse/blob/main/CHANGELOG.md)
+[![Community Slack](https://img.shields.io/badge/Slack-Join%20Community-4A154B?logo=slack&logoColor=white)](https://app.slack.com/t/medparse/join/XwDD8dTLNbV)
+
+**Community Slack:** [Join medparse Slack](https://app.slack.com/t/medparse/join/XwDD8dTLNbV)
 
 Local parsing of clinical documents for analytics and machine learning. medparse reads a PDF or a page image, extracts labs, vitals, medications, and problems, and writes a validated FHIR bundle, a flat JSON record, a readable summary, and tables you can query. An experimental ECG module turns a printout into a one-dimensional trace and computes heart-rate features.
 
