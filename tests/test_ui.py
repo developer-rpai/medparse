@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -47,6 +48,13 @@ Medications
 """
 
 RUNNER = CliRunner()
+_ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+
+
+def _plain(text: str) -> str:
+    """Drop Rich color codes. They can split a flag such as ``--host``."""
+
+    return _ANSI.sub("", text)
 
 
 @pytest.fixture(scope="module")
@@ -367,17 +375,19 @@ def test_schedule_browser_opens_the_local_url(monkeypatch):
     assert opened == ["http://127.0.0.1:8000/"]
 
 
-def test_ui_help_lists_local_flags():
-    result = RUNNER.invoke(app, ["ui", "--help"])
+def test_ui_help_lists_local_flags(monkeypatch):
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    result = RUNNER.invoke(app, ["ui", "--help"], color=True)
+    text = _plain(result.stdout)
     assert result.exit_code == 0
-    assert "--host" in result.stdout
-    assert "--port" in result.stdout
-    assert "--no-browser" in result.stdout
-    assert "127.0.0.1" in result.stdout
-    assert "8000" in result.stdout
-    listed = RUNNER.invoke(app, ["--help"])
+    assert "--host" in text
+    assert "--port" in text
+    assert "--no-browser" in text
+    assert "127.0.0.1" in text
+    assert "8000" in text
+    listed = RUNNER.invoke(app, ["--help"], color=True)
     assert listed.exit_code == 0
-    assert "ui" in listed.stdout
+    assert "ui" in _plain(listed.stdout)
 
 
 def test_ui_command_binds_loopback_and_warns_otherwise(monkeypatch):
