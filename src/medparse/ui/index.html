@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>medparse</title>
+  <style>
+    :root {
+      --paper: #f3efe6;
+      --card: #fffdf8;
+      --ink: #1c2420;
+      --muted: #5c675f;
+      --line: #e0d8c8;
+      --green: #0e3b34;
+      --green-soft: #e5f2ee;
+      --banner: #14211c;
+      --cream: #f6f1e6;
+      --amber: #8a5a12;
+      --amber-bg: #f8efd8;
+      --high: #8d2f2f;
+      --low: #1e4d7b;
+      --shadow: 0 1px 0 rgba(28, 36, 32, 0.04);
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(1200px 400px at 10% -10%, #e7f3ef 0%, transparent 55%),
+        var(--paper);
+      color: var(--ink);
+      font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+    .local-banner {
+      background: var(--banner);
+      color: var(--cream);
+      text-align: center;
+      padding: 10px 16px;
+      font-size: 14px;
+      letter-spacing: 0.01em;
+    }
+    .local-banner strong { font-weight: 650; }
+    header.top {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-end;
+    }
+    .brand h1 {
+      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      font-weight: 600;
+      font-size: 2.1rem;
+      margin: 0;
+      letter-spacing: -0.03em;
+    }
+    .brand h1 span { color: var(--green); }
+    .version {
+      display: inline-block;
+      margin-left: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0;
+    }
+    .brand p, .fine { color: var(--muted); margin: 8px 0 0; max-width: 62ch; font-size: 0.92rem; }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    main > * { min-width: 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    h2 {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 10px;
+      font-weight: 650;
+    }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .modes { display: grid; gap: 8px; }
+    .modes label, .choice {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      background: #fff;
+    }
+    .modes label:has(input:checked) {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+    .modes input { margin-top: 3px; accent-color: var(--green); }
+    .badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      vertical-align: 1px;
+    }
+    .note {
+      margin: 8px 0 0;
+      color: var(--amber);
+      font-size: 0.86rem;
+    }
+    label.field { display: block; font-size: 0.86rem; color: var(--muted); }
+    select, button {
+      font: inherit;
+      color: inherit;
+    }
+    select {
+      width: 100%;
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .hint { margin: 6px 0 0; color: var(--muted); font-size: 0.82rem; min-height: 1.2em; }
+    .samples { display: grid; gap: 8px; }
+    .samples button, #parse, .tabs button, .actions button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .samples button:hover, #parse:hover, .tabs button:hover, .actions button:hover {
+      border-color: var(--green);
+    }
+    #parse {
+      width: 100%;
+      text-align: center;
+      background: var(--green);
+      color: var(--cream);
+      border-color: var(--green);
+      font-weight: 650;
+    }
+    #parse:disabled { opacity: 0.55; cursor: default; }
+    .drop {
+      border: 1.5px dashed #b7c4bc;
+      border-radius: 14px;
+      padding: 16px;
+      background: #fbfaf6;
+      text-align: center;
+    }
+    .drop.hot { border-color: var(--green); background: var(--green-soft); }
+    .drop strong { display: block; margin-bottom: 4px; }
+    .drop span, .file-name { color: var(--muted); font-size: 0.86rem; }
+    .drop input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .file-name { margin: 8px 0 0; min-height: 1.2em; }
+    #status { min-height: 1.2em; color: var(--green); font-size: 0.9rem; }
+    #error {
+      background: #fdecec;
+      color: var(--high);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+    #empty h3 {
+      font-family: Georgia, "Iowan Old Style", Palatino, serif;
+      font-size: 1.55rem;
+      font-weight: 600;
+      margin: 0 0 8px;
+    }
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .result-head h3 {
+      margin: 0;
+      font-family: Georgia, Palatino, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+    }
+    .meta-line { color: var(--muted); font-size: 0.88rem; margin: 0 0 12px; }
+    .tabs { display: flex; gap: 8px; margin: 8px 0 12px; }
+    .tabs button[aria-selected="true"] {
+      background: var(--green);
+      color: var(--cream);
+      border-color: var(--green);
+    }
+    .table-wrap { overflow-x: auto; max-width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
+    th { color: var(--muted); font-weight: 650; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; }
+    .flag-high { color: var(--high); font-weight: 700; }
+    .flag-low { color: var(--low); font-weight: 700; }
+    .flag-abn { color: var(--amber); font-weight: 700; }
+    .flag-ok { color: var(--green); }
+    dl.patient { display: grid; grid-template-columns: 140px 1fr; gap: 4px 8px; margin: 0 0 14px; }
+    dl.patient dt { color: var(--muted); }
+    dl.patient dd { margin: 0; }
+    .block { margin-top: 16px; }
+    .block h4 { margin: 0 0 6px; font-size: 1rem; }
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: #1c2420;
+      color: #f4f0e6;
+      border-radius: 12px;
+      overflow: auto;
+      max-height: 520px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .actions { display: flex; gap: 8px; margin-bottom: 8px; }
+    .actions button { text-align: center; }
+    .ecg-banner {
+      background: var(--amber-bg);
+      color: #5c3d0a;
+      border: 1px solid #ead7a8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .ecg-banner strong { display: block; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.78rem; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .metric {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .metric span { display: block; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; }
+    .metric strong { font-variant-numeric: tabular-nums; font-size: 1.15rem; }
+    svg#ecg-plot { width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+    svg#ecg-plot .grid { stroke: #f0d4d4; stroke-width: 1; }
+    svg#ecg-plot .trace { fill: none; stroke: #0e3b34; stroke-width: 1.6; }
+    svg#ecg-plot .peak { fill: #8d2f2f; }
+    ul.notes { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.88rem; }
+    .warn { margin-top: 10px; color: var(--amber); font-size: 0.88rem; }
+    .chip {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 0.78rem;
+    }
+    footer.fine { max-width: 1120px; margin: 0 auto; padding: 0 20px 28px; }
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+      header.top { flex-direction: column; align-items: flex-start; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body data-mode="document">
+  <div class="local-banner" id="banner"><strong>__LOCAL_BANNER__</strong></div>
+  <header class="top">
+    <div class="brand">
+      <h1>med<span>parse</span><span class="version" id="version">__MEDPARSE_VERSION__</span></h1>
+      <p id="disclaimer">Research and engineering software, not a medical device. Extracted fields can be wrong.</p>
+    </div>
+  </header>
+  <main>
+    <section class="stack" aria-label="Controls">
+      <div class="card">
+        <h2>Mode</h2>
+        <div class="modes" role="radiogroup" aria-label="Parse mode">
+          <label>
+            <input type="radio" name="mode" value="document" checked>
+            <span><strong>Document Parse</strong><br><span class="hint">Labs, medications, problems, FHIR, and Markdown.</span></span>
+          </label>
+          <label>
+            <input type="radio" name="mode" value="ecg">
+            <span>
+              <strong>ECG Digitizer</strong><span class="badge">Experimental</span><br>
+              <span class="hint">Waveform features from a CSV or a printout image.</span>
+            </span>
+          </label>
+        </div>
+        <p class="note" id="ecg-mode-note">Experimental. Not a diagnostic tool. It does not call a rhythm.</p>
+      </div>
+      <div class="card">
+        <h2>Reading</h2>
+        <label class="field">Date order
+          <select id="date-order" aria-label="Date order">
+            <option value="MDY">MDY (month first)</option>
+            <option value="DMY">DMY (day first)</option>
+          </select>
+        </label>
+        <p class="hint">MDY reads 04/02/1978 as April 2. DMY reads it as February 4. ISO dates stay as written.</p>
+        <label class="field" style="margin-top:10px">OCR engine
+          <select id="ocr" aria-label="OCR engine"></select>
+        </label>
+        <p class="hint" id="ocr-detail"></p>
+        <p class="hint">Date order and OCR apply to Document Parse. The page uses the rules extractor only.</p>
+      </div>
+      <div class="card">
+        <h2>Try a synthetic sample</h2>
+        <div class="samples">
+          <button type="button" data-sample="lab_pdf" data-kind="document">Synthetic lab PDF</button>
+          <button type="button" data-sample="discharge_png" data-kind="document">Scanned discharge PNG</button>
+          <button type="button" data-sample="ecg_csv" data-kind="ecg">ECG CSV</button>
+          <button type="button" data-sample="ecg_printout" data-kind="ecg">ECG printout</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Or a file on this computer</h2>
+        <div class="drop" id="drop">
+          <label for="file"><strong>Drop a file here</strong><span>PDF, scanned PNG or JPG, ECG CSV, or an ECG printout. It is parsed in this process and then deleted.</span></label>
+          <input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp,.csv">
+          <div class="file-name" id="file-name"></div>
+        </div>
+        <p class="hint">Up to 25 MB. Nothing is uploaded.</p>
+        <button type="button" id="parse" disabled>Parse on this machine</button>
+        <p id="status" role="status"></p>
+        <p id="error" role="alert" hidden></p>
+      </div>
+    </section>
+    <section class="card" aria-live="polite">
+      <div id="empty">
+        <h3>Nothing loaded yet</h3>
+        <p>Generate a synthetic lab PDF, a scanned discharge page, or an ECG strip, or drop a file you are allowed to read. Parsing stays on this computer.</p>
+        <p class="fine">The ECG digitizer is experimental. It is not a diagnostic tool.</p>
+      </div>
+      <div id="stale" hidden>
+        <h3>Mode changed</h3>
+        <p>The last result was read in the other mode. Parse again to refresh it.</p>
+      </div>
+      <div id="results" hidden>
+        <div class="result-head">
+          <h3 id="result-title"></h3>
+          <div id="chips"></div>
+        </div>
+        <p class="meta-line" id="meta-line"></p>
+        <div id="doc-view">
+          <div class="tabs" role="tablist">
+            <button type="button" id="tab-tables" role="tab" aria-selected="true">Tables</button>
+            <button type="button" id="tab-fhir" role="tab" aria-selected="false">FHIR Bundle</button>
+            <button type="button" id="tab-markdown" role="tab" aria-selected="false">Markdown</button>
+          </div>
+          <div id="panel-tables" role="tabpanel">
+            <dl class="patient" id="patient"></dl>
+            <div class="block">
+              <h4>Observations</h4>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Name</th><th>Value</th><th>Unit</th><th>Flag</th><th>Reference</th><th>LOINC</th></tr>
+                  </thead>
+                  <tbody id="observations"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="block">
+              <h4>Medications</h4>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Name</th><th>Dose</th><th>Route</th><th>Frequency</th><th>Per day</th></tr>
+                  </thead>
+                  <tbody id="medications"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="block">
+              <h4>Problems</h4>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Problem</th><th>Onset</th></tr></thead>
+                  <tbody id="conditions"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="warn" id="warnings"></div>
+          </div>
+          <div id="panel-fhir" role="tabpanel" hidden>
+            <div class="actions">
+              <button type="button" id="copy-fhir">Copy JSON</button>
+              <button type="button" id="download-fhir">Download FHIR</button>
+            </div>
+            <pre id="fhir-json"></pre>
+          </div>
+          <div id="panel-markdown" role="tabpanel" hidden>
+            <div class="actions">
+              <button type="button" id="copy-md">Copy Markdown</button>
+              <button type="button" id="download-md">Download Markdown</button>
+            </div>
+            <pre id="markdown"></pre>
+          </div>
+        </div>
+        <div id="ecg-view" hidden>
+          <div class="ecg-banner">
+            <strong>Experimental</strong>
+            <span id="ecg-disclaimer">Experimental. Not a diagnostic tool.</span>
+          </div>
+          <div class="metrics" id="ecg-metrics"></div>
+          <svg id="ecg-plot" viewBox="0 0 920 240" role="img" aria-label="Experimental ECG waveform"></svg>
+          <ul class="notes" id="ecg-notes"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="fine">Rules extractor only. This page has no external assets and does not upload files.</footer>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const state = { file: null, sample: null, resultMode: null };
+
+    function currentMode() {
+      const picked = document.querySelector('input[name="mode"]:checked');
+      return picked ? picked.value : "document";
+    }
+
+    function syncMode() {
+      const mode = currentMode();
+      document.body.dataset.mode = mode;
+      const mismatch = state.resultMode && state.resultMode !== mode;
+      if (!state.resultMode) return;
+      $("results").hidden = mismatch;
+      $("stale").hidden = !mismatch;
+      $("empty").hidden = true;
+    }
+
+    function setBusy(busy, message) {
+      $("parse").disabled = busy || !(state.file || state.sample);
+      $("status").textContent = message || "";
+      document.querySelectorAll("[data-sample]").forEach((button) => {
+        button.disabled = busy;
+      });
+    }
+
+    function clearError() {
+      $("error").hidden = true;
+      $("error").textContent = "";
+    }
+
+    function showError(message) {
+      $("error").hidden = false;
+      $("error").textContent = message;
+    }
+
+    function errorMessage(payload) {
+      if (!payload) return "The local parser returned an error.";
+      const detail = payload.detail;
+      if (typeof detail === "string") return detail;
+      if (Array.isArray(detail)) {
+        return detail.map((item) => item.msg || JSON.stringify(item)).join(" ");
+      }
+      return "The local parser returned an error.";
+    }
+
+    async function loadMeta() {
+      const response = await fetch("/api/meta");
+      if (!response.ok) throw new Error("meta");
+      const meta = await response.json();
+      if (meta.version) $("version").textContent = meta.version;
+      if (meta.disclaimer) $("disclaimer").textContent = meta.disclaimer;
+      const select = $("ocr");
+      select.replaceChildren();
+      for (const engine of meta.engines || []) {
+        const option = document.createElement("option");
+        option.value = engine.id;
+        option.textContent = engine.available ? engine.label : engine.label + " (not installed)";
+        option.disabled = !engine.available;
+        option.dataset.detail = engine.detail || "";
+        select.append(option);
+      }
+      if ([...select.options].some((option) => option.value === "auto" && !option.disabled)) {
+        select.value = "auto";
+      }
+      showEngineDetail();
+    }
+
+    function showEngineDetail() {
+      const option = $("ocr").selectedOptions[0];
+      $("ocr-detail").textContent = option ? option.dataset.detail || "" : "";
+    }
+
+    function chooseSample(button) {
+      state.sample = button.dataset.sample;
+      state.file = null;
+      $("file").value = "";
+      $("file-name").textContent = button.textContent;
+      const radio = document.querySelector('input[name="mode"][value="' + button.dataset.kind + '"]');
+      if (radio) radio.checked = true;
+      syncMode();
+      runParse();
+    }
+
+    function chooseFile(file) {
+      if (!file) return;
+      state.file = file;
+      state.sample = null;
+      $("file-name").textContent = file.name;
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith(".csv")) {
+        document.querySelector('input[name="mode"][value="ecg"]').checked = true;
+      } else if (lower.endsWith(".pdf")) {
+        document.querySelector('input[name="mode"][value="document"]').checked = true;
+      }
+      syncMode();
+      runParse();
+    }
+
+    async function runParse() {
+      if (!state.file && !state.sample) {
+        showError("Choose a built-in sample or drop a file.");
+        return;
+      }
+      setBusy(true, "Reading on this machine…");
+      clearError();
+      const body = new FormData();
+      body.set("mode", currentMode());
+      body.set("date_order", $("date-order").value);
+      body.set("ocr", $("ocr").value || "auto");
+      if (state.file) body.set("file", state.file, state.file.name);
+      else body.set("sample", state.sample);
+      try {
+        const response = await fetch("/api/parse", { method: "POST", body });
+        const payload = await response.json().catch(() => null);
+        if (!response.ok) {
+          showError(errorMessage(payload));
+          return;
+        }
+        renderResult(payload);
+      } catch (err) {
+        showError("The local server did not respond. Nothing was sent off this computer.");
+      } finally {
+        setBusy(false, "");
+      }
+    }
+
+    function renderResult(payload) {
+      state.resultMode = payload.mode;
+      $("empty").hidden = true;
+      $("stale").hidden = true;
+      $("results").hidden = false;
+      $("result-title").textContent = payload.filename || "Result";
+      const chips = $("chips");
+      chips.replaceChildren();
+      if (payload.synthetic_banner) chips.append(chip("Synthetic"));
+      if (payload.mode === "ecg") chips.append(chip("Experimental"));
+      const ecg = payload.mode === "ecg";
+      $("doc-view").hidden = ecg;
+      $("ecg-view").hidden = !ecg;
+      if (ecg) renderEcg(payload);
+      else renderDocument(payload);
+    }
+
+    function chip(text) {
+      const node = document.createElement("span");
+      node.className = "chip";
+      node.textContent = text;
+      return node;
+    }
+
+    function renderDocument(payload) {
+      const patient = payload.patient || {};
+      const bits = [payload.document_type, payload.effective, payload.date_order];
+      if (payload.ocr_engine) bits.push("OCR " + payload.ocr_engine);
+      else if (payload.ocr) bits.push("OCR " + payload.ocr);
+      $("meta-line").textContent = bits.filter(Boolean).join(" · ");
+      fillPatient(patient);
+      fillObservations(payload.observations || []);
+      fillMedications(payload.medications || []);
+      fillConditions(payload.conditions || []);
+      const warnings = $("warnings");
+      warnings.replaceChildren();
+      for (const warning of payload.warnings || []) {
+        const line = document.createElement("div");
+        line.textContent = warning;
+        warnings.append(line);
+      }
+      const fhirText = JSON.stringify(payload.fhir || {}, null, 2);
+      $("fhir-json").textContent = fhirText;
+      $("markdown").textContent = payload.markdown || "";
+      $("copy-fhir").onclick = () => copyText(fhirText, $("copy-fhir"), "Copy JSON");
+      $("download-fhir").onclick = () => downloadText(stem(payload.filename) + ".fhir.json", fhirText, "application/fhir+json");
+      $("copy-md").onclick = () => copyText(payload.markdown || "", $("copy-md"), "Copy Markdown");
+      $("download-md").onclick = () => downloadText(stem(payload.filename) + ".md", payload.markdown || "", "text/markdown");
+      showTab("tables");
+    }
+
+    function fillPatient(patient) {
+      const rows = [
+        ["Name", patient.name],
+        ["Birth date", patient.birth_date],
+        ["Sex", patient.gender],
+        ["MRN", patient.mrn],
+      ];
+      const root = $("patient");
+      root.replaceChildren();
+      for (const [label, value] of rows) {
+        const dt = document.createElement("dt");
+        dt.textContent = label;
+        const dd = document.createElement("dd");
+        dd.textContent = display(value);
+        root.append(dt, dd);
+      }
+    }
+
+    function fillObservations(rows) {
+      const body = $("observations");
+      body.replaceChildren();
+      if (!rows.length) {
+        body.append(emptyRow(6, "No observations read."));
+        return;
+      }
+      for (const row of rows) {
+        const tr = document.createElement("tr");
+        tr.append(
+          cell(row.name),
+          cell(num(row.value)),
+          cell(row.unit),
+          flagCell(row.flag),
+          cell(rangeText(row)),
+          cell(row.loinc),
+        );
+        body.append(tr);
+      }
+    }
+
+    function fillMedications(rows) {
+      const body = $("medications");
+      body.replaceChildren();
+      if (!rows.length) {
+        body.append(emptyRow(5, "No medications read."));
+        return;
+      }
+      for (const row of rows) {
+        const dose = row.dose == null ? "—" : num(row.dose) + (row.dose_unit ? " " + row.dose_unit : "");
+        const tr = document.createElement("tr");
+        tr.append(
+          cell(row.name),
+          cell(dose),
+          cell(row.route),
+          cell(row.frequency),
+          cell(row.frequency_per_day == null ? "—" : num(row.frequency_per_day)),
+        );
+        body.append(tr);
+      }
+    }
+
+    function fillConditions(rows) {
+      const body = $("conditions");
+      body.replaceChildren();
+      if (!rows.length) {
+        body.append(emptyRow(2, "No problems read."));
+        return;
+      }
+      for (const row of rows) {
+        const tr = document.createElement("tr");
+        tr.append(cell(row.text), cell(row.onset));
+        body.append(tr);
+      }
+    }
+
+    function renderEcg(payload) {
+      const features = payload.features || {};
+      $("meta-line").textContent = payload.filename || "";
+      $("ecg-disclaimer").textContent = payload.disclaimer || "Experimental. Not a diagnostic tool.";
+      const metrics = $("ecg-metrics");
+      metrics.replaceChildren(
+        metric("Heart rate", features.heart_rate_bpm == null ? "—" : features.heart_rate_bpm + " bpm"),
+        metric("Mean RR", features.mean_rr_ms == null ? "—" : features.mean_rr_ms + " ms"),
+        metric("SDNN", features.sdnn_ms == null ? "—" : features.sdnn_ms + " ms"),
+        metric("RMSSD", features.rmssd_ms == null ? "—" : features.rmssd_ms + " ms"),
+        metric("QRS count", features.qrs_count),
+        metric("Duration", features.duration_s == null ? "—" : features.duration_s + " s"),
+        metric("Sampling", features.sampling_rate == null ? "—" : features.sampling_rate + " Hz"),
+        metric("Method", features.method || "—"),
+      );
+      renderPlot(payload.signal || {});
+      const notes = $("ecg-notes");
+      notes.replaceChildren();
+      for (const note of features.notes || []) {
+        const item = document.createElement("li");
+        item.textContent = note;
+        notes.append(item);
+      }
+    }
+
+    function metric(label, value) {
+      const card = document.createElement("div");
+      card.className = "metric";
+      const name = document.createElement("span");
+      name.textContent = label;
+      const strong = document.createElement("strong");
+      strong.textContent = value == null || value === "" ? "—" : String(value);
+      card.append(name, strong);
+      return card;
+    }
+
+    function renderPlot(signal) {
+      const svg = $("ecg-plot");
+      const times = signal.time_s || [];
+      const values = signal.signal_mv || [];
+      svg.replaceChildren();
+      if (!times.length || !values.length) return;
+      const width = 920;
+      const height = 240;
+      const pad = 18;
+      svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+      const t0 = times[0];
+      const t1 = times[times.length - 1];
+      const spanT = t1 - t0 || 1;
+      let vmin = values[0];
+      let vmax = values[0];
+      for (const value of values) {
+        if (value < vmin) vmin = value;
+        if (value > vmax) vmax = value;
+      }
+      if (vmin === vmax) {
+        vmin -= 1;
+        vmax += 1;
+      }
+      const xOf = (t) => pad + ((t - t0) / spanT) * (width - pad * 2);
+      const yOf = (v) => pad + (1 - (v - vmin) / (vmax - vmin)) * (height - pad * 2);
+      const ns = "http://www.w3.org/2000/svg";
+      for (let i = 0; i <= 4; i += 1) {
+        const yy = pad + ((height - pad * 2) * i) / 4;
+        svg.append(svgEl(ns, "line", { x1: pad, x2: width - pad, y1: yy, y2: yy, class: "grid" }));
+      }
+      let d = "";
+      times.forEach((t, index) => {
+        d += (index ? "L" : "M") + xOf(t).toFixed(2) + " " + yOf(values[index]).toFixed(2) + " ";
+      });
+      svg.append(svgEl(ns, "path", { d: d, class: "trace" }));
+      for (const peak of signal.peaks_s || []) {
+        let nearest = 0;
+        let best = Infinity;
+        times.forEach((t, index) => {
+          const dist = Math.abs(t - peak);
+          if (dist < best) {
+            best = dist;
+            nearest = index;
+          }
+        });
+        svg.append(svgEl(ns, "circle", {
+          cx: xOf(times[nearest]).toFixed(2),
+          cy: yOf(values[nearest]).toFixed(2),
+          r: "3.5",
+          class: "peak",
+        }));
+      }
+    }
+
+    function svgEl(ns, name, attrs) {
+      const node = document.createElementNS(ns, name);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+      return node;
+    }
+
+    function showTab(name) {
+      for (const tab of ["tables", "fhir", "markdown"]) {
+        $("panel-" + tab).hidden = tab !== name;
+        $("tab-" + tab).setAttribute("aria-selected", tab === name ? "true" : "false");
+      }
+    }
+
+    function cell(value) {
+      const td = document.createElement("td");
+      td.textContent = display(value);
+      return td;
+    }
+
+    function flagCell(flag) {
+      const td = cell(flag);
+      const known = { H: "flag-high", HH: "flag-high", L: "flag-low", LL: "flag-low", A: "flag-abn", N: "flag-ok" };
+      if (known[flag]) td.className = known[flag];
+      return td;
+    }
+
+    function emptyRow(cols, text) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = cols;
+      td.textContent = text;
+      tr.append(td);
+      return tr;
+    }
+
+    function display(value) {
+      if (value == null || value === "") return "—";
+      return String(value);
+    }
+
+    function num(value) {
+      if (value == null || value === "") return "—";
+      if (typeof value !== "number") return String(value);
+      if (Number.isInteger(value)) return String(value);
+      return String(Math.round(value * 1000) / 1000);
+    }
+
+    function rangeText(row) {
+      if (row.reference_low == null && row.reference_high == null) return "—";
+      if (row.reference_low == null) return "<" + num(row.reference_high);
+      if (row.reference_high == null) return ">" + num(row.reference_low);
+      return num(row.reference_low) + "–" + num(row.reference_high);
+    }
+
+    function stem(name) {
+      const base = String(name || "medparse").replace(/\.[^.]+$/, "");
+      return base || "medparse";
+    }
+
+    async function copyText(text, button, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (err) {
+        const area = document.createElement("textarea");
+        area.value = text;
+        document.body.append(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+      }
+      button.textContent = "Copied";
+      setTimeout(() => {
+        button.textContent = label;
+      }, 1200);
+    }
+
+    function downloadText(filename, text, type) {
+      const blob = new Blob([text], { type: type || "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.querySelectorAll('input[name="mode"]').forEach((input) => {
+      input.addEventListener("change", syncMode);
+    });
+    $("ocr").addEventListener("change", showEngineDetail);
+    document.querySelectorAll("[data-sample]").forEach((button) => {
+      button.addEventListener("click", () => chooseSample(button));
+    });
+    $("parse").addEventListener("click", runParse);
+    $("file").addEventListener("change", () => {
+      const file = $("file").files && $("file").files[0];
+      if (file) chooseFile(file);
+    });
+    const drop = $("drop");
+    ["dragenter", "dragover"].forEach((name) => {
+      drop.addEventListener(name, (event) => {
+        event.preventDefault();
+        drop.classList.add("hot");
+      });
+    });
+    ["dragleave", "drop"].forEach((name) => {
+      drop.addEventListener(name, (event) => {
+        event.preventDefault();
+        drop.classList.remove("hot");
+      });
+    });
+    drop.addEventListener("drop", (event) => {
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) chooseFile(file);
+    });
+    $("tab-tables").addEventListener("click", () => showTab("tables"));
+    $("tab-fhir").addEventListener("click", () => showTab("fhir"));
+    $("tab-markdown").addEventListener("click", () => showTab("markdown"));
+    loadMeta().catch(() => {
+      showError("The engine list could not be loaded from this machine.");
+    });
+  </script>
+</body>
+</html>

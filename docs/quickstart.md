@@ -52,6 +52,15 @@ medparse-app
 
 Opens Streamlit at <http://127.0.0.1:8731>. The page can generate a synthetic chart or open a bundled sample. It does not call an LLM.
 
+## Local web UI
+
+```bash
+pip install "medparse[ui]"
+medparse ui
+```
+
+Opens a browser on <http://127.0.0.1:8000>. The page stays on this machine and does not upload files. It can render a synthetic lab PDF, a scanned discharge PNG, and an ECG CSV or printout, or open a file you drop on it. `--no-browser` skips the tab. The ECG view is experimental and is not a diagnostic tool.
+
 ## LLM extractor
 
 Leave this off unless you control the endpoint.

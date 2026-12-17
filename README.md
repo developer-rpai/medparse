@@ -5,7 +5,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB)](https://www.python.org/)
 [![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/developer-rpai/medparse/blob/main/LICENSE)
 [![FHIR R4 / R4B](https://img.shields.io/badge/FHIR-R4%20%2F%20R4B-6f42c1)](https://github.com/developer-rpai/medparse/blob/main/docs/fhir.md)
-[![v0.1.3](https://img.shields.io/badge/version-0.1.3-0e6b66)](https://github.com/developer-rpai/medparse/blob/main/CHANGELOG.md)
+[![v0.1.4](https://img.shields.io/badge/version-0.1.4-0e6b66)](https://github.com/developer-rpai/medparse/blob/main/CHANGELOG.md)
 
 Local parsing of clinical documents for analytics and machine learning. medparse reads a PDF or a page image, extracts labs, vitals, medications, and problems, and writes a validated FHIR bundle, a flat JSON record, a readable summary, and tables you can query. An experimental ECG module turns a printout into a one-dimensional trace and computes heart-rate features.
 
@@ -26,6 +26,7 @@ Author: Rakesh Ramakrishna Pai.
 | Analyze | Pandas frames, DuckDB, abnormal-flag and trend charts. |
 | ECG | Experimental printout digitizer, plus CSV and WFDB loaders, HR / RR / HRV / QRS features. |
 | Scale | Optional Spark `mapInPandas` helper that does not import PySpark at import time. |
+| UI | Optional local browser UI (`medparse ui`) for synthetic samples and files on this machine. |
 
 ## What models and engines it uses
 
@@ -150,6 +151,20 @@ medparse-app
 # http://127.0.0.1:8731
 ```
 
+### Local web UI
+
+Needs the `ui` extra. It runs locally on `127.0.0.1` and does not upload files anywhere. The page has no CDN assets, so it works offline. Parsing uses the rules extractor in this process. Uploads are written to a temporary file and deleted after the response.
+
+```bash
+pip install "medparse[ui]"
+medparse ui
+# http://127.0.0.1:8000
+```
+
+`--host` defaults to `127.0.0.1`. `--port` defaults to `8000`. `--no-browser` skips opening a tab. If you pass a host that is not a loopback address, the command warns that anyone who can reach that host can open files you parse. `pip install medparse` does not install this UI. `medparse ui` without the extra prints the install command and exits.
+
+The page can generate a synthetic lab PDF, a scanned discharge PNG, and an ECG CSV or printout, or you can drop a local PDF, PNG, JPG, or ECG file. Date order is `MDY` or `DMY`. The OCR list shows which engines are installed. docTR and PaddleOCR, if you select them, still download their weights on first use, the same as the CLI. The ECG digitizer is experimental and is not a diagnostic tool.
+
 ## Extras
 
 | Extra | Install | Adds |
@@ -158,6 +173,7 @@ medparse-app
 | `ecg` | `medparse[ecg]` | neurokit2, SciPy, WFDB |
 | `spark` | `medparse[spark]` | PySpark, imported only inside the example |
 | `app` | `medparse[app]` | Streamlit and Plotly |
+| `ui` | `medparse[ui]` | Local browser UI (`medparse ui`) on 127.0.0.1. No file upload off the machine. |
 | `ml` | `medparse[ml]` | scikit-learn baseline notebook |
 | `docs` | `medparse[docs]` | MkDocs Material |
 | `dev` | `medparse[dev]` | pytest, coverage, ruff, httpx, scikit-learn |
@@ -253,11 +269,11 @@ One bad file lands in the `error` column. The rest of the batch continues. Worke
 ## Docker
 
 ```bash
-docker build -t medparse:0.1.3 .
-docker run --rm -v "$PWD/samples:/data" medparse:0.1.3 parse /data/digital --format json --out /data/out
+docker build -t medparse:0.1.4 .
+docker run --rm -v "$PWD/samples:/data" medparse:0.1.4 parse /data/digital --format json --out /data/out
 ```
 
-The image installs Tesseract, Poppler, and DejaVu, plus the `app`, `ecg`, and `llm` extras. `medparse-app` is on `PATH` if you publish port 8731.
+The image installs Tesseract, Poppler, and DejaVu, plus the `app`, `ecg`, `llm`, and `ui` extras. `medparse-app` is on `PATH` if you publish port 8731. `medparse ui` listens on port 8000. Publishing that port makes the page reachable beyond the container, which the command warns about when the bind address is not loopback.
 
 ## Development
 
@@ -266,7 +282,7 @@ git clone https://github.com/developer-rpai/medparse.git
 cd medparse
 python -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev,app,ecg,llm,ml,docs]"
+pip install -e ".[dev,app,ecg,llm,ml,docs,ui]"
 ruff check src tests
 ruff format src tests
 pytest

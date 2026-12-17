@@ -15,7 +15,7 @@ medparse 0.1 is a local toolkit for turning clinical *documents* into structured
 - Cohort analytics: tidy frames, DuckDB, a few charts.
 - ECG: experimental image digitizing, CSV and WFDB readers, HR / RR / SDNN / RMSSD / QRS peaks, a feature row for ML.
 - A synthetic corpus with ground truth, and a field-level benchmark on that corpus.
-- CLI, Python API, Streamlit review desk, optional Spark helper, Docker, CI, publish-ready packaging.
+- CLI, Python API, Streamlit review desk, optional local web UI (`medparse ui`, loopback by default, no file upload), optional Spark helper, Docker, CI, publish-ready packaging.
 
 ## Explicit non-goals
 
