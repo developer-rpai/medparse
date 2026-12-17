@@ -39,6 +39,46 @@ def load_cohort() -> dict[str, Any]:
     return json.loads(raw)
 
 
+def render_demo(out_dir: str | Path, *, seed: int = 7) -> dict[str, Path]:
+    """Write a small synthetic set with the same renderer as :func:`render_corpus`.
+
+    The four files are one lab PDF, one scanned discharge PNG, one ECG CSV, and
+    the printout drawn from that CSV. They come from the bundled cohort. They
+    are invented charts, not patients.
+    """
+
+    root = Path(out_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    patients = load_cohort()["patients"]
+    lab_person = next(person for person in patients if person.get("panels"))
+    discharge_person = next(person for person in patients if person.get("discharge") and person.get("panels"))
+    ecg_person = next(person for person in patients if person.get("ecg"))
+
+    panel = lab_person["panels"][0]
+    lab_text, _gold = _lab_document(lab_person, panel)
+    lab_pdf = root / f"{_stem(lab_person, 'lab', panel['date'])}.pdf"
+    _write_pdf(lab_pdf, lab_text)
+
+    discharge = discharge_person["discharge"]
+    discharge_text, _gold = _discharge_document(
+        discharge_person,
+        discharge_person["panels"][-1],
+        discharge,
+    )
+    discharge_png = root / f"{_stem(discharge_person, 'discharge', discharge['date'])}.png"
+    _write_png(discharge_png, discharge_text, noisy=False, seed=seed)
+
+    ecg_paths = _write_ecg(root, ecg_person, ecg_person["ecg"])
+    ecg_csv = next(path for path in ecg_paths if path.suffix == ".csv")
+    ecg_png = next(path for path in ecg_paths if path.suffix == ".png" and path.parent.name == "ecg")
+    return {
+        "lab_pdf": lab_pdf,
+        "discharge_png": discharge_png,
+        "ecg_csv": ecg_csv,
+        "ecg_printout": ecg_png,
+    }
+
+
 def render_corpus(
     out_dir: str | Path,
     *,
@@ -154,6 +194,8 @@ def _write_ecg(root: Path, person: dict[str, Any], spec: dict[str, Any]) -> list
     png = root / "ecg" / f"{stem}.png"
     csv_path = root / "ecg" / f"{stem}.csv"
     pdf = root / "digital" / f"{stem}.pdf"
+    png.parent.mkdir(parents=True, exist_ok=True)
+    pdf.parent.mkdir(parents=True, exist_ok=True)
     render_printout(png, signal, fs=fs, header_lines=header, px_per_mm=10)
     save_csv(csv_path, signal, fs)
     _write_pdf(pdf, text)

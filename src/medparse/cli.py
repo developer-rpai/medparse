@@ -200,6 +200,24 @@ def generate_cmd(
     console.print(f"Wrote {len(written)} files under {out}")
 
 
+@app.command("ui")
+def ui_cmd(
+    host: str = typer.Option("127.0.0.1", "--host", help="Bind address. Defaults to loopback."),
+    port: int = typer.Option(8000, "--port", min=1, max=65535, help="Port. Defaults to 8000."),
+    no_browser: bool = typer.Option(False, "--no-browser", help="Do not open a browser tab."),
+) -> None:
+    """Open a local web UI. Files stay on this machine and are not uploaded."""
+
+    from medparse.ui.launch import UiExtraMissing, serve
+
+    try:
+        serve(host=host, port=port, open_browser=not no_browser)
+    except UiExtraMissing as exc:
+        # markup=False so the extra name medparse[ui] is not read as a style tag.
+        console.print(str(exc), style="red", markup=False)
+        raise typer.Exit(code=1) from exc
+
+
 @app.command("benchmark")
 def benchmark_cmd(
     path: Path = typer.Argument(Path("samples"), exists=True),
