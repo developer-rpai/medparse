@@ -1,20 +1,28 @@
 # medparse
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/developer-rpai/medparse/blob/main/notebooks/quickstart.ipynb)
 [![PyPI](https://img.shields.io/pypi/v/medparse)](https://pypi.org/project/medparse/)
 [![CI](https://img.shields.io/github/actions/workflow/status/developer-rpai/medparse/ci.yml?branch=main&label=CI)](https://github.com/developer-rpai/medparse/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB)](https://www.python.org/)
 [![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/developer-rpai/medparse/blob/main/LICENSE)
 [![FHIR R4 / R4B](https://img.shields.io/badge/FHIR-R4%20%2F%20R4B-6f42c1)](https://github.com/developer-rpai/medparse/blob/main/docs/fhir.md)
 [![v0.1.4](https://img.shields.io/badge/version-0.1.4-0e6b66)](https://github.com/developer-rpai/medparse/blob/main/CHANGELOG.md)
-[![Community Slack](https://img.shields.io/badge/Slack-Join%20Community-4A154B?logo=slack&logoColor=white)](https://app.slack.com/t/medparse/join/XwDD8dTLNbV)
 
-**Community Slack:** [Join medparse Slack](https://app.slack.com/t/medparse/join/XwDD8dTLNbV)
 
 Local parsing of clinical documents for analytics and machine learning. medparse reads a PDF or a page image, extracts labs, vitals, medications, and problems, and writes a validated FHIR bundle, a flat JSON record, a readable summary, and tables you can query. An experimental ECG module turns a printout into a one-dimensional trace and computes heart-rate features.
 
 **medparse is research and engineering software, not a medical device.** It does not diagnose, treat, or make clinical decisions. Extracted fields can be wrong. Review them before any use. Run it locally. Do not send protected health information to a third-party model. Every chart in this repository is synthetic.
 
 Author: Rakesh Ramakrishna Pai.
+
+
+![medparse demo: a synthetic lab PDF parsed into a validated FHIR bundle, then loaded into CSV and DuckDB tables](assets/demo.gif)
+
+The demo uses the bundled synthetic lab report. It parses the PDF into a validated FHIR bundle, then runs `medparse analyze` to write CSV and DuckDB tables. Try the same steps in the browser with the [quickstart notebook](notebooks/quickstart.ipynb).
+
+## Build your own lab adapter
+
+Want to support another lab layout? Start from [templates/custom_lab_parser_template.py](templates/custom_lab_parser_template.py). It rewrites a different layout into the one medparse reads, then calls `medparse.parse_text`. [CONTRIBUTING.md](CONTRIBUTING.md) walks through a fork, the tests, and a pull request in under 15 minutes.
 
 ## What you get in v0.1
 
@@ -301,6 +309,8 @@ CI ([`.github/workflows/ci.yml`](https://github.com/developer-rpai/medparse/blob
 - [Scope of v0.1](https://github.com/developer-rpai/medparse/blob/main/SCOPE.md) and the [roadmap](https://github.com/developer-rpai/medparse/blob/main/ROADMAP.md), including good first issues
 - [Contributing](https://github.com/developer-rpai/medparse/blob/main/CONTRIBUTING.md), [code of conduct](https://github.com/developer-rpai/medparse/blob/main/CODE_OF_CONDUCT.md), [security](https://github.com/developer-rpai/medparse/blob/main/SECURITY.md)
 - [MkDocs sources in docs/](https://github.com/developer-rpai/medparse/tree/main/docs)
+- [Quickstart notebook for Colab: notebooks/quickstart.ipynb](https://colab.research.google.com/github/developer-rpai/medparse/blob/main/notebooks/quickstart.ipynb)
+- [Starter template for a custom lab adapter: templates/custom_lab_parser_template.py](https://github.com/developer-rpai/medparse/blob/main/templates/custom_lab_parser_template.py)
 - [Notebook: notebooks/baseline_model.ipynb](https://github.com/developer-rpai/medparse/blob/main/notebooks/baseline_model.ipynb)
 - [Script: examples/quickstart.py](https://github.com/developer-rpai/medparse/blob/main/examples/quickstart.py)
 
