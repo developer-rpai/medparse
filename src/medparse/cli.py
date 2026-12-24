@@ -108,7 +108,9 @@ def analyze_cmd(
 
     from medparse.analytics import load_documents, records_to_frames, write_outputs
 
-    documents = load_documents(path)
+    if path.resolve() == out.resolve():
+        raise typer.BadParameter("Input and output must be different paths")
+    documents = load_documents(path, output_dir=out)
     if not documents:
         raise typer.BadParameter(f"No documents found under {path}")
     frames = records_to_frames(documents)

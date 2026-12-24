@@ -2,6 +2,12 @@
 
 All notable changes to medparse are documented here. The format follows Keep a Changelog, and the project uses semantic versioning.
 
+## 0.1.5 - 2026-12-24
+
+- Fix `medparse analyze` for lab-only, medication-only, and other sparse input sets. All four tables retain their column names and types, even with zero rows. CSV files contain headers and the observations Parquet file has a stable schema.
+- Re-running analysis with output inside the input folder skips its generated summary and charts, without ignoring unrelated parsed JSON files. Use a different output directory from the input directory itself. Previously generated charts that no longer apply are removed after a successful rebuild. Outputs are built before replacing the previous files.
+- Skip undated or nonnumeric observations in trend charts; preserve the original rows in the tables.
+
 ## 0.1.4 - 2026-12-17
 
 - Optional local web UI: `pip install "medparse[ui]"` and `medparse ui`. The page binds to `127.0.0.1` port `8000` by default, serves itself with no external assets, and parses files in a temporary directory that is deleted after the response. It does not upload files. A non-loopback `--host` is accepted only when you pass it, and the command warns.

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import matplotlib
 
@@ -26,17 +27,70 @@ _COLORS = {
 }
 
 
-def load_documents(path: str | Path) -> list[ParsedDocument]:
+# Explicit schemas make empty and sparse extracts queryable with the same types
+# as populated extracts. Pandas otherwise infers no columns for an empty list,
+# or an arbitrary type for a column whose values are all missing.
+_DOCUMENT_SCHEMA = dict.fromkeys(
+    ("document_id", "source_path", "document_type", "effective", "mrn", "family", "given"),
+    "string",
+)
+_FRAME_SCHEMAS = {
+    "patients": dict.fromkeys(("mrn", "family", "given", "birth_date", "gender"), "string"),
+    "observations": {
+        **_DOCUMENT_SCHEMA,
+        "analyte": "string",
+        "loinc": "string",
+        "value": "float64",
+        "unit": "string",
+        "ucum": "string",
+        "value_si": "float64",
+        "unit_si": "string",
+        "reference_low": "float64",
+        "reference_high": "float64",
+        "flag": "string",
+        "category": "string",
+        "confidence": "float64",
+        "page": "int64",
+    },
+    "medications": {
+        **_DOCUMENT_SCHEMA,
+        "name": "string",
+        "rxnorm": "string",
+        "dose": "float64",
+        "dose_unit": "string",
+        "route": "string",
+        "frequency": "string",
+        "frequency_per_day": "float64",
+    },
+    "conditions": {**_DOCUMENT_SCHEMA, "text": "string"},
+}
+# Only these paths are managed by analyze. Don't exclude an entire output
+# subtree: it may also hold valid input records or unrelated user files.
+_CHARTS = (
+    "charts/abnormal_flags.png",
+    "charts/lab_trends.png",
+    "charts/medication_timeline.png",
+)
+_OUTPUT_PATHS = ("cohort_stats.json", *_CHARTS)
+
+
+def load_documents(path: str | Path, *, output_dir: str | Path | None = None) -> list[ParsedDocument]:
     """Parse every supported file under ``path``, or load flat ``*.json`` exports.
 
     Ground-truth files named ``*.gt.json`` are skipped. Waveform CSV is skipped;
-    use the ECG commands for those.
+    use the ECG commands for those. When analyzing recursively into a specified
+    output directory, skip only the generated JSON summary and chart paths.
     """
 
     root = Path(path)
     files = [root] if root.is_file() else sorted(item for item in root.rglob("*") if item.is_file())
+    generated = set()
+    if root.is_dir() and output_dir is not None:
+        generated = {(Path(output_dir) / name).resolve() for name in _OUTPUT_PATHS}
     documents: list[ParsedDocument] = []
     for file in files:
+        if generated and file.resolve() in generated:
+            continue
         name = file.name.lower()
         if name.endswith(".gt.json") or name == "manifest.json":
             continue
@@ -110,11 +164,15 @@ def records_to_frames(documents: list[ParsedDocument]) -> dict[str, pd.DataFrame
             )
         for condition in doc.conditions:
             conditions.append({**base, "text": condition.text})
+    records = {
+        "patients": patients,
+        "observations": observations,
+        "medications": medications,
+        "conditions": conditions,
+    }
     return {
-        "patients": pd.DataFrame(patients),
-        "observations": pd.DataFrame(observations),
-        "medications": pd.DataFrame(medications),
-        "conditions": pd.DataFrame(conditions),
+        name: pd.DataFrame(records[name], columns=list(schema)).astype(schema)
+        for name, schema in _FRAME_SCHEMAS.items()
     }
 
 
@@ -125,10 +183,35 @@ def to_duckdb(frames: dict[str, pd.DataFrame], path: str | Path | None = None):
 
     target = ":memory:" if path is None else str(path)
     connection = duckdb.connect(target)
-    for name, frame in frames.items():
-        connection.register(f"{name}_df", frame)
-        connection.execute(f"CREATE OR REPLACE TABLE {name} AS SELECT * FROM {name}_df")
+    sql_types = {"string": "VARCHAR", "float64": "DOUBLE", "int64": "BIGINT"}
+    try:
+        for name, frame in frames.items():
+            schema = _FRAME_SCHEMAS.get(name, {})
+            # Older versions of DuckDB may infer INTEGER for an entirely null
+            # pandas string column. Explicit casts make the SQL schema stable.
+            columns = []
+            for column in frame.columns:
+                identifier = _sql_identifier(column)
+                dtype = schema.get(column)
+                columns.append(
+                    f"CAST({identifier} AS {sql_types[dtype]}) AS {identifier}" if dtype else identifier
+                )
+            projection = ", ".join(columns)
+            source = f"{name}_df"
+            connection.register(source, frame)
+            connection.execute(
+                f"CREATE OR REPLACE TABLE {_sql_identifier(name)} AS "
+                f"SELECT {projection} FROM {_sql_identifier(source)}"
+            )
+            connection.unregister(source)
+    except Exception:
+        connection.close()
+        raise
     return connection
+
+
+def _sql_identifier(name: str) -> str:
+    return '"' + name.replace('"', '""') + '"'
 
 
 def lab_trends(observations: pd.DataFrame, mrn: str, analyte: str) -> pd.DataFrame:
@@ -222,12 +305,37 @@ def range_positions(documents: list[ParsedDocument]) -> pd.DataFrame:
 
 
 def write_outputs(frames: dict[str, pd.DataFrame], out_dir: str | Path) -> dict[str, str]:
-    """Write CSV, a DuckDB file, parquet via DuckDB, stats, and charts."""
+    """Write CSV, a DuckDB file, parquet via DuckDB, stats, and charts.
 
-    import json
-
+    Build the complete output in a temporary directory first. If a parser or
+    writer fails, the previous result is left intact. Reserved chart filenames
+    from an earlier successful analysis are removed when no longer applicable.
+    """
     target = Path(out_dir)
     target.mkdir(parents=True, exist_ok=True)
+    previous_run = (target / "cohort_stats.json").is_file() and (target / "cohort.duckdb").is_file()
+    with TemporaryDirectory(prefix=".medparse-", dir=target) as temporary:
+        stage = Path(temporary)
+        staged = _write_outputs(frames, stage)
+        written = {}
+        for name, raw_path in staged.items():
+            source = Path(raw_path)
+            destination = target / source.relative_to(stage)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            source.replace(destination)
+            written[name] = str(destination)
+        if previous_run:
+            generated = set(written.values())
+            for chart in _CHARTS:
+                path = target / chart
+                if str(path) not in generated and path.is_file():
+                    path.unlink()
+    return written
+
+
+def _write_outputs(frames: dict[str, pd.DataFrame], target: Path) -> dict[str, str]:
+    import json
+
     chart_dir = target / "charts"
     chart_dir.mkdir(exist_ok=True)
     written: dict[str, str] = {}
@@ -240,14 +348,10 @@ def write_outputs(frames: dict[str, pd.DataFrame], out_dir: str | Path) -> dict[
     stats_path.write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
     written["cohort_stats"] = str(stats_path)
     db_path = target / "cohort.duckdb"
-    if db_path.exists():
-        db_path.unlink()
-    connection = to_duckdb(frames, db_path)
-    if not frames["observations"].empty:
-        parquet = target / "observations.parquet"
-        connection.execute(f"COPY observations TO '{parquet.as_posix()}' (FORMAT PARQUET)")
-        written["observations_parquet"] = str(parquet)
-    connection.close()
+    parquet = target / "observations.parquet"
+    with to_duckdb(frames, db_path) as connection:
+        connection.table("observations").write_parquet(str(parquet))
+    written["observations_parquet"] = str(parquet)
     written["duckdb"] = str(db_path)
     flags = plot_abnormal_counts(frames["observations"], chart_dir / "abnormal_flags.png")
     trends = plot_lab_trends(frames["observations"], chart_dir / "lab_trends.png")
@@ -282,7 +386,7 @@ def plot_abnormal_counts(observations: pd.DataFrame, path: str | Path) -> Path |
 def plot_lab_trends(observations: pd.DataFrame, path: str | Path) -> Path | None:
     if observations.empty:
         return None
-    labs = observations[observations["category"] == "laboratory"].copy()
+    labs = observations[observations["category"] == "laboratory"].dropna(subset=["effective", "value"]).copy()
     if labs.empty:
         return None
     counts = labs.groupby("analyte")["effective"].nunique()
