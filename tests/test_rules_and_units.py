@@ -37,6 +37,44 @@ Heart Rate: 76 bpm
 """
 
 
+@pytest.mark.parametrize(
+    ("row", "name", "value", "unit", "comparator"),
+    [
+        ("Hemoglobin < 5.0 g/dL 12.0-15.5", "Hemoglobin", 5.0, "g/dL", "<"),
+        ("Glucose > 20 mg/dL 70-99", "Glucose", 20.0, "mg/dL", ">"),
+        ("Hemoglobin <5.0 g/dL 12.0-15.5", "Hemoglobin", 5.0, "g/dL", "<"),
+        ("Hemoglobin 5.0 g/dL 12.0-15.5", "Hemoglobin", 5.0, "g/dL", None),
+    ],
+)
+def test_lab_comparators_are_preserved(
+    row: str, name: str, value: float, unit: str, comparator: str | None
+):
+    doc = parse_text(
+        f"""
+Riverside Synthetic Medical Center
+SYNTHETIC DOCUMENT - NOT REAL PHI - NOT FOR CLINICAL USE
+
+LABORATORY REPORT
+
+Patient: Doe, Jane Q
+Collected: 2026-02-11 07:40
+
+Results
+{row}
+"""
+    )
+    assert len(doc.observations) == 1
+    observation = doc.observations[0]
+    assert observation.name == name
+    assert observation.value == value
+    assert observation.unit == unit
+    assert observation.comparator == comparator
+    bundle = doc.to_fhir()
+    resources = [entry["resource"] for entry in bundle["entry"]]
+    fhir_observation = next(resource for resource in resources if resource["resourceType"] == "Observation")
+    assert fhir_observation["valueQuantity"].get("comparator") == comparator
+
+
 def test_rules_extract_core_fields():
     doc = parse_text(LAB)
     assert doc.document_type == "lab_report"
