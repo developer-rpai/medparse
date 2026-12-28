@@ -2,6 +2,10 @@
 
 All notable changes to medparse are documented here. The format follows Keep a Changelog, and the project uses semantic versioning.
 
+## Unreleased
+
+- Preserve spaced comparators in lab results instead of dropping them or reading the reference range as the value.
+
 ## 0.1.5 - 2026-12-24
 
 - Fix `medparse analyze` for lab-only, medication-only, and other sparse input sets. All four tables retain their column names and types, even with zero rows. CSV files contain headers and the observations Parquet file has a stable schema.

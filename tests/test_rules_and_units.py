@@ -42,13 +42,13 @@ Heart Rate: 76 bpm
     [
         ("Hemoglobin < 5.0 g/dL 12.0-15.5", "Hemoglobin", 5.0, "g/dL", "<"),
         ("Glucose > 20 mg/dL 70-99", "Glucose", 20.0, "mg/dL", ">"),
+        ("Glucose >20 mg/dL 70-99", "Glucose", 20.0, "mg/dL", ">"),
         ("Hemoglobin <5.0 g/dL 12.0-15.5", "Hemoglobin", 5.0, "g/dL", "<"),
         ("Hemoglobin 5.0 g/dL 12.0-15.5", "Hemoglobin", 5.0, "g/dL", None),
     ],
 )
 def test_lab_comparators_are_preserved(
-    row: str, name: str, value: float, unit: str, comparator: str | None
-):
+    row: str, name: str, value: float, unit: str, comparator: str | None):
     doc = parse_text(
         f"""
 Riverside Synthetic Medical Center
@@ -72,7 +72,10 @@ Results
     bundle = doc.to_fhir()
     resources = [entry["resource"] for entry in bundle["entry"]]
     fhir_observation = next(resource for resource in resources if resource["resourceType"] == "Observation")
-    assert fhir_observation["valueQuantity"].get("comparator") == comparator
+    quantity = fhir_observation["valueQuantity"]
+    assert quantity["value"] == value
+    assert quantity["unit"] == unit
+    assert quantity.get("comparator") == comparator
 
 
 def test_rules_extract_core_fields():
