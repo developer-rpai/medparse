@@ -397,14 +397,17 @@ def _parse_lab(line: dict) -> ObservationRec | None:
         return None
     unit = tokens[-1]
     raw_value = tokens[-2]
-    name = " ".join(tokens[:-2]).strip()
+    name_tokens = tokens[:-2]
+    comparator = None
+    if name_tokens and name_tokens[-1] in {"<", ">"}:
+        comparator = name_tokens.pop()
+    name = " ".join(name_tokens).strip()
     if not re.match(r"^[A-Za-z]", name):
         return None
     if not re.match(r"^[<>]?\d+(?:\.\d+)?$", raw_value):
         return None
     if not re.match(r"^[A-Za-z0-9{%µμ\[].*", unit):
         return None
-    comparator = None
     if raw_value[0] in "<>":
         comparator = raw_value[0]
         raw_value = raw_value[1:]
