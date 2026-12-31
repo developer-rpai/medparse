@@ -1,5 +1,5 @@
 [
-  {"canonical": "Hemoglobin", "loinc": "718-7", "display": "Hemoglobin [Mass/volume] in Blood", "aliases": ["hemoglobin", "hgb", "hb"]},
+  {"canonical": "Hemoglobin", "loinc": "718-7", "display": "Hemoglobin [Mass/volume] in Blood", "aliases": ["hemoglobin", "haemoglobin", "hgb", "hb"]},
   {"canonical": "Hematocrit", "loinc": "4544-3", "display": "Hematocrit [Volume Fraction] of Blood by Automated count", "aliases": ["hematocrit", "hct"]},
   {"canonical": "Leukocytes", "loinc": "6690-2", "display": "Leukocytes [#/volume] in Blood by Automated count", "aliases": ["leukocytes", "wbc", "white blood cells", "white blood cell count"]},
   {"canonical": "Platelets", "loinc": "777-3", "display": "Platelets [#/volume] in Blood by Automated count", "aliases": ["platelets", "platelet count", "plt"]},
