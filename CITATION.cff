@@ -9,8 +9,8 @@ abstract: >-
   Local-first Python toolkit that turns synthetic and other clinical documents
   into FHIR R4 bundles, tidy tables, readable summaries, and experimental ECG
   features. Not a medical device.
-version: 0.1.5
-date-released: 2026-12-24
+version: 0.1.6
+date-released: 2026-12-30
 license: Apache-2.0
 url: https://github.com/developer-rpai/medparse
 repository-code: https://github.com/developer-rpai/medparse

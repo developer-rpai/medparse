@@ -2,9 +2,10 @@
 
 All notable changes to medparse are documented here. The format follows Keep a Changelog, and the project uses semantic versioning.
 
-## Unreleased
+## 0.1.6 - 2026-12-30
 
-- Preserve spaced comparators in lab results instead of dropping them or reading the reference range as the value.
+- Preserve spaced comparators in lab results instead of dropping them or reading the reference range as the value. Thanks to [@iam-shivanshu](https://github.com/iam-shivanshu) for [PR #5](https://github.com/developer-rpai/medparse/pull/5).
+- Fix the PyPI description links to the quickstart notebook, lab adapter template, and contributor guide.
 
 ## 0.1.5 - 2026-12-24
 

@@ -6,7 +6,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB)](https://www.python.org/)
 [![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/developer-rpai/medparse/blob/main/LICENSE)
 [![FHIR R4 / R4B](https://img.shields.io/badge/FHIR-R4%20%2F%20R4B-6f42c1)](https://github.com/developer-rpai/medparse/blob/main/docs/fhir.md)
-[![v0.1.5](https://img.shields.io/badge/version-0.1.5-0e6b66)](https://github.com/developer-rpai/medparse/blob/main/CHANGELOG.md)
+[![v0.1.6](https://img.shields.io/badge/version-0.1.6-0e6b66)](https://github.com/developer-rpai/medparse/blob/main/CHANGELOG.md)
 
 
 Local parsing of clinical documents for analytics and machine learning. medparse reads a PDF or a page image, extracts labs, vitals, medications, and problems, and writes a validated FHIR bundle, a flat JSON record, a readable summary, and tables you can query. An experimental ECG module turns a printout into a one-dimensional trace and computes heart-rate features.
@@ -18,11 +18,11 @@ Author: Rakesh Pai.
 
 ![medparse demo: a synthetic lab PDF parsed into a validated FHIR bundle, then loaded into CSV and DuckDB tables](assets/demo.gif)
 
-The demo uses the bundled synthetic lab report. It parses the PDF into a validated FHIR bundle, then runs `medparse analyze` to write CSV and DuckDB tables. Try the same steps in the browser with the [quickstart notebook](notebooks/quickstart.ipynb).
+The demo uses the bundled synthetic lab report. It parses the PDF into a validated FHIR bundle, then runs `medparse analyze` to write CSV and DuckDB tables. Try the same steps in the browser with the [quickstart notebook](https://github.com/developer-rpai/medparse/blob/main/notebooks/quickstart.ipynb).
 
 ## Build your own lab adapter
 
-Want to support another lab layout? Start from [templates/custom_lab_parser_template.py](templates/custom_lab_parser_template.py). It rewrites a different layout into the one medparse reads, then calls `medparse.parse_text`. [CONTRIBUTING.md](CONTRIBUTING.md) walks through a fork, the tests, and a pull request in under 15 minutes.
+Want to support another lab layout? Start from [templates/custom_lab_parser_template.py](https://github.com/developer-rpai/medparse/blob/main/templates/custom_lab_parser_template.py). It rewrites a different layout into the one medparse reads, then calls `medparse.parse_text`. [CONTRIBUTING.md](https://github.com/developer-rpai/medparse/blob/main/CONTRIBUTING.md) walks through a fork, the tests, and a pull request in under 15 minutes.
 
 ## What you get in v0.1
 
@@ -280,8 +280,8 @@ One bad file lands in the `error` column. The rest of the batch continues. Worke
 ## Docker
 
 ```bash
-docker build -t medparse:0.1.5 .
-docker run --rm -v "$PWD/samples:/data" medparse:0.1.5 parse /data/digital --format json --out /data/out
+docker build -t medparse:0.1.6 .
+docker run --rm -v "$PWD/samples:/data" medparse:0.1.6 parse /data/digital --format json --out /data/out
 ```
 
 The image installs Tesseract, Poppler, and DejaVu, plus the `app`, `ecg`, `llm`, and `ui` extras. `medparse-app` is on `PATH` if you publish port 8731. `medparse ui` listens on port 8000. Publishing that port makes the page reachable beyond the container, which the command warns about when the bind address is not loopback.

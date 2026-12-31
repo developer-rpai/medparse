@@ -98,6 +98,7 @@ jobs:
                   assert db.execute(f"SELECT count(*) FROM {table}").fetchone() == (expected,)
           PY
               done
+              "$smoke/venv/bin/python" "$GITHUB_WORKSPACE/tests/release_smoke_pdf.py"
             )
           done
       - name: Record exact tested distribution hashes
