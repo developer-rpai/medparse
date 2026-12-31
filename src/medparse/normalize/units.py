@@ -14,8 +14,10 @@ from functools import lru_cache
 # Keys are lowercase, spaces removed, micro signs folded to "u".
 _UCUM: dict[str, str] = {
     "g/dl": "g/dL",
+    "g/l": "g/L",
     "mg/dl": "mg/dL",
     "mmol/l": "mmol/L",
+    "umol/l": "umol/L",
     "meq/l": "meq/L",
     "u/l": "U/L",
     "iu/l": "[IU]/L",

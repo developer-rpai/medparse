@@ -18,6 +18,16 @@ def rxnorm_table() -> dict[str, str]:
     return json.loads(raw)
 
 
+# The bundled dictionary rows for glucose and creatinine are the
+# mass-concentration LOINC terms. When the printed unit is molar, the
+# matching moles/volume term for serum or plasma applies instead; the
+# reported value and unit are left exactly as printed.
+_MOLAR_LOINC: dict[tuple[str, str], tuple[str, str]] = {
+    ("Glucose", "mmol/L"): ("14749-6", "Glucose [Moles/volume] in Serum or Plasma"),
+    ("Creatinine", "umol/L"): ("14682-9", "Creatinine [Moles/volume] in Serum or Plasma"),
+}
+
+
 def normalize_observation(obs: ObservationRec) -> ObservationRec:
     mapped = lookup_loinc(obs.name)
     name = obs.name
@@ -28,6 +38,9 @@ def normalize_observation(obs: ObservationRec) -> ObservationRec:
         loinc = mapped["loinc"]
         display = mapped["display"]
     ucum = ucum_code(obs.unit)
+    molar = _MOLAR_LOINC.get((name, ucum or ""))
+    if molar is not None:
+        loinc, display = molar
     si = to_si(name, obs.value, obs.unit)
     flag = obs.flag or infer_flag(obs.value, obs.reference_low, obs.reference_high)
     update: dict = {
