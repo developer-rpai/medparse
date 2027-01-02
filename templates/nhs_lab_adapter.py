@@ -44,10 +44,12 @@ Glucose: 5.2 mmol/L [3.9-5.5]
 Creatinine: 80 µmol/L [60-110]
 """
 
-# One result row: "Name: value unit [range] optional-flag"
+# One result row: "Name: value unit [range] optional-flag". A censored
+# value keeps its comparator, attached ("<5.0") or spaced ("< 5.0").
 ROW_RE = re.compile(
     r"^(?P<name>[A-Za-z][A-Za-z0-9 ()/-]*?):\s+"
-    r"(?P<value>[<>]?\d+(?:\.\d+)?)\s+"
+    r"(?P<comparator><=|>=|<|>)?\s*"
+    r"(?P<value>\d+(?:\.\d+)?)\s+"
     r"(?P<unit>\S+)\s+"
     r"\[(?P<range>[^\]]+)\]"
     r"(?:\s+(?P<flag>HH|LL|H|L|N))?\s*$"
@@ -72,7 +74,7 @@ def rewrite_line(line: str) -> str:
         return line
     parts = [
         match.group("name"),
-        match.group("value"),
+        f"{match.group('comparator') or ''}{match.group('value')}",
         match.group("unit"),
         match.group("range").replace(" ", ""),
     ]

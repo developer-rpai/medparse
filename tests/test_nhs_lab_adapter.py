@@ -7,6 +7,8 @@ import importlib.util
 from pathlib import Path
 from types import ModuleType
 
+import pytest
+
 from medparse.normalize.loinc import lookup_loinc
 from medparse.normalize.units import ucum_code
 from medparse.parse import parse_text
@@ -63,6 +65,51 @@ def test_nhs_provenance_keeps_the_original_printed_row() -> None:
     assert snippets["Hemoglobin"] == "Haemoglobin: 121 g/L [115-165]"
     assert snippets["Glucose"] == "Glucose: 5.2 mmol/L [3.9-5.5]"
     assert snippets["Creatinine"] == "Creatinine: 80 µmol/L [60-110]"
+
+
+    @pytest.mark.parametrize(
+        ("row", "comparator", "value"),
+        [
+            ("Haemoglobin: <5.0 g/L [115-165]", "<", 5.0),
+            ("Haemoglobin: < 5.0 g/L [115-165]", "<", 5.0),
+            ("Haemoglobin: <=5.0 g/L [115-165]", "<=", 5.0),
+            ("Glucose: >20 mmol/L [3.9-5.5]", ">", 20.0),
+            ("Glucose: >= 20 mmol/L [3.9-5.5]", ">=", 20.0),
+            ("Haemoglobin: 121 g/L [115-165]", None, 121.0),
+        ],
+    )
+    def test_nhs_censored_values_keep_their_comparator(
+        row: str, comparator: str | None, value: float
+    ) -> None:
+        doc = adapter.parse_nhs(
+            f"""\
+    SYNTHETIC DOCUMENT - NOT REAL PHI - NOT FOR CLINICAL USE
+
+    LABORATORY REPORT
+
+    Patient: Sample Person
+    Collected: 04/03/2026
+
+    Results
+    {row}
+    """
+        )
+        assert len(doc.observations) == 1
+        observation = doc.observations[0]
+        # "<5.0" is a censored result, not an exact 5.0: the comparator is
+        # part of the reported value and must survive the adapter rewrite.
+        assert observation.value == value
+        assert observation.comparator == comparator
+        assert observation.provenance.snippet == row
+        bundle = doc.to_fhir()
+        fhir_observation = next(
+            entry["resource"]
+            for entry in bundle["entry"]
+            if entry["resource"]["resourceType"] == "Observation"
+        )
+        quantity = fhir_observation["valueQuantity"]
+        assert quantity["value"] == value
+        assert quantity.get("comparator") == comparator
 
 
 def test_nhs_dates_are_day_first() -> None:

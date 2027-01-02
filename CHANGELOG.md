@@ -4,7 +4,7 @@ All notable changes to medparse are documented here. The format follows Keep a C
 
 ## Unreleased
 
-- UK NHS-style lab adapter template (`templates/nhs_lab_adapter.py`): colon rows with SI units (`g/L`, `mmol/L`, `µmol/L`) and day-first dates. Printed values and units are kept as reported, the original row stays in the provenance snippet, `g/L` and `umol/L` are tagged as UCUM codes, `Haemoglobin` is a LOINC alias, and molar glucose/creatinine rows map to the moles/volume LOINC terms (14749-6, 14682-9) instead of the mass-concentration ones.
+- UK NHS-style lab adapter template (`templates/nhs_lab_adapter.py`): colon rows with SI units (`g/L`, `mmol/L`, `µmol/L`) and day-first dates. Printed values and units are kept as reported, the original row stays in the provenance snippet, `g/L` and `umol/L` are tagged as UCUM codes, `Haemoglobin` is a LOINC alias, and molar glucose/creatinine rows map to the moles/volume LOINC terms (14749-6, 14682-9) instead of the mass-concentration ones. Censored values (`<5.0`, `<=5.0`, `>20`, `>=20`, attached or spaced) keep their comparator through the adapter into the FHIR `valueQuantity`.
 
 ## 0.1.6 - 2026-12-30
 

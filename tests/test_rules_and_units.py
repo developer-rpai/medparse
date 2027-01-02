@@ -44,6 +44,8 @@ Heart Rate: 76 bpm
         ("Glucose > 20 mg/dL 70-99", "Glucose", 20.0, "mg/dL", ">"),
         ("Glucose >20 mg/dL 70-99", "Glucose", 20.0, "mg/dL", ">"),
         ("Hemoglobin <5.0 g/dL 12.0-15.5", "Hemoglobin", 5.0, "g/dL", "<"),
+            ("Hemoglobin <=5.0 g/dL 12.0-15.5", "Hemoglobin", 5.0, "g/dL", "<="),
+            ("Glucose >= 20 mg/dL 70-99", "Glucose", 20.0, "mg/dL", ">="),
         ("Hemoglobin 5.0 g/dL 12.0-15.5", "Hemoglobin", 5.0, "g/dL", None),
     ],
 )
