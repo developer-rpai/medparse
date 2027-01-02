@@ -404,15 +404,15 @@ def _parse_lab(line: dict) -> ObservationRec | None:
     name = " ".join(name_tokens).strip()
     if not re.match(r"^[A-Za-z]", name):
         return None
-   value_match = re.match(r"^(<=|>=|<|>)?(\d+(?:\.\d+)?)$", raw_value)
-   if not value_match:
+    value_match = re.match(r"^(<=|>=|<|>)?(\d+(?:\.\d+)?)$", raw_value)
+    if not value_match:
         return None
     if not re.match(r"^[A-Za-z0-9{%µμ\[].*", unit):
         return None
-   if value_match.group(1):
-       comparator = value_match.group(1)
-       raw_value = value_match.group(2)
-   return ObservationRec(
+    if value_match.group(1):
+        comparator = value_match.group(1)
+        raw_value = value_match.group(2)
+    return ObservationRec(
         name=name,
         value=float(raw_value),
         comparator=comparator,
@@ -461,7 +461,7 @@ def _parse_vital(line: dict) -> list[ObservationRec] | None:
 
 
 def _vital(line: dict, name: str, value: float, unit: str) -> ObservationRec:
-   return ObservationRec(
+    return ObservationRec(
         name=name,
         value=value,
         unit=unit,
