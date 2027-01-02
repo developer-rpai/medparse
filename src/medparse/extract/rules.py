@@ -399,18 +399,19 @@ def _parse_lab(line: dict) -> ObservationRec | None:
     raw_value = tokens[-2]
     name_tokens = tokens[:-2]
     comparator = None
-    if name_tokens and name_tokens[-1] in {"<", ">"}:
+    if name_tokens and name_tokens[-1] in {"<", ">", "<=", ">="}:
         comparator = name_tokens.pop()
     name = " ".join(name_tokens).strip()
     if not re.match(r"^[A-Za-z]", name):
         return None
-    if not re.match(r"^[<>]?\d+(?:\.\d+)?$", raw_value):
+    value_match = re.match(r"^(<=|>=|<|>)?(\d+(?:\.\d+)?)$", raw_value)
+    if not value_match:
         return None
     if not re.match(r"^[A-Za-z0-9{%µμ\[].*", unit):
         return None
-    if raw_value[0] in "<>":
-        comparator = raw_value[0]
-        raw_value = raw_value[1:]
+    if value_match.group(1):
+        comparator = value_match.group(1)
+        raw_value = value_match.group(2)
     return ObservationRec(
         name=name,
         value=float(raw_value),
